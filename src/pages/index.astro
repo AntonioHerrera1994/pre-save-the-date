@@ -3,12 +3,9 @@ import { Image, Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Cierre from '../components/Cierre.astro';
 import Faq from '../components/Faq.astro';
+import Folder from '../components/Folder.astro';
 import hero from '../assets/img/brindis-boda.webp';
 import collage from '../assets/img/collage-civil.webp';
-import fondo from '../assets/img/fondo-mesa-flores.webp';
-import moodboard from '../assets/img/moodboard.webp';
-import celulares from '../assets/img/invitaciones-digitales-celulares.webp';
-import servilleta from '../assets/img/servilleta-ilustrada.webp';
 import pareja from '../assets/img/lourdes-armando-4.webp';
 import papeleria from '../assets/img/papeleria-boda.webp';
 import postal from '../assets/img/postal-save-the-date.webp';
@@ -18,23 +15,6 @@ import { aliados, faqs, wa } from '../data/site';
 const logos = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
 const manifiesto = 'Pre Save The Date es un estudio de branding de boda y dirección creativa en Tijuana. Trabajamos con parejas, familias y wedding planners para que el save the date, la invitación, la papelería y la web hablen el mismo idioma: el suyo.'.split(' ');
 
-const tarjetas = [
-  {
-    etiqueta: 'Identidad', color: 'hueso', titulo: 'Una identidad que solo puede ser la suya',
-    foto: moodboard, alt: 'Moodboard de boda con paleta, flores, tipografía y papelería', url: '/paquetes/', enlace: 'Ver paquetes de diseño',
-    servicios: [['Dirección creativa', 'La estética de tu evento, del primer detalle al último.'], ['Branding de autor', 'Logotipo, monograma y paleta propios.'], ['Estilismo visual', 'Cada elemento cuenta la misma historia.']],
-  },
-  {
-    etiqueta: 'Digital', color: 'salvia', titulo: 'La invitación que también organiza tu lista',
-    foto: celulares, alt: 'Invitaciones digitales para boda abiertas en varios celulares', url: '/invitaciones-digitales/', enlace: 'Ver invitaciones digitales',
-    servicios: [['Invitación digital', 'Interactiva, con mapa, música y cuenta regresiva.'], ['RSVP', 'Confirmaciones y mesas en un solo panel.'], ['Website', 'Los detalles y recuerdos en un solo lugar.']],
-  },
-  {
-    etiqueta: 'Contenido', color: 'oro', titulo: 'Imágenes para anunciarlo y para recordarlo',
-    foto: servilleta, alt: 'Copa de champaña y servilleta ilustrada con las mascotas de los novios', url: '/paquetes/#contenido-evento', enlace: 'Ver contenido para el evento',
-    servicios: [['Fotografía Save The Date', 'Incluida en los tres paquetes.'], ['Reels', 'Piezas con ritmo para anunciar tu evento.'], ['El día del evento', 'Clips verticales listos en 24 a 48 horas.']],
-  },
-];
 ---
 <Base
   titulo="Branding de boda y dirección creativa | Pre Save The Date"
@@ -44,6 +24,8 @@ const tarjetas = [
 >
   <section class="hero">
     <Picture src={hero} formats={['avif']} fallbackFormat="webp" alt="Pareja brindando con champaña el día de su boda" widths={[640, 1080, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <video class="hero-video" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
+    <button class="hero-pausa" type="button" hidden aria-label="Pausar el video de fondo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="p" d="M8 5v14M16 5v14" /><path class="r" d="M8 5l11 7-11 7Z" /></svg></button>
     <div class="hero-texto">
       <h1>Branding de boda y dirección creativa para tu celebración</h1>
       <p class="entrada">Save the date, invitación digital y papelería con una sola identidad visual.</p>
@@ -63,25 +45,7 @@ const tarjetas = [
     </p>
   </section>
 
-  <section class="servicios" aria-labelledby="t-servicios">
-    <div class="pila">
-      {tarjetas.map((t, i) => (
-        <article class={`tarjeta ${t.color}`} style={`--k:${i}`}>
-          {i === 0 && (<Image class="fondo" src={fondo} alt="" widths={[800, 1800]} sizes="100vw" />)}
-          {i === 0 && (<h2 id="t-servicios">Seis servicios, una sola historia</h2>)}
-          <span class="pestana">{t.etiqueta}</span>
-          <div class="hoja">
-            <div class="hoja-texto">
-              <h3>{t.titulo}</h3>
-              <dl>{t.servicios.map(([n, d]) => (<div><dt>{n}</dt><dd>{d}</dd></div>))}</dl>
-              <a class="enlace" href={t.url}>{t.enlace}</a>
-            </div>
-            <div class="rev"><Image src={t.foto} alt={t.alt} widths={[480, 800, 1300]} sizes="(max-width: 800px) 90vw, 46vw" /></div>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <Folder />
 
   <section class="trabajo seccion" aria-labelledby="t-trabajo">
     <div class="trabajo-cab">
@@ -135,10 +99,52 @@ const tarjetas = [
   </div>
 </Base>
 
+<script>
+  // Video del hero: la foto carga primero y el video entra encima cuando ya puede correr sin pausas.
+  // No se descarga con ahorro de datos, conexión lenta o "menos movimiento".
+  const v = document.querySelector<HTMLVideoElement>('.hero-video')!;
+  const boton = document.querySelector<HTMLButtonElement>('.hero-pausa')!;
+  const red = (navigator as any).connection;
+  const puede = !matchMedia('(prefers-reduced-motion: reduce)').matches && !red?.saveData && !/2g/.test(red?.effectiveType ?? '');
+  let pausado = false;
+  const correr = () => {
+    if (pausado || document.hidden || scrollY > innerHeight) v.pause();
+    else v.play().catch(() => {});
+  };
+  const cargar = () => {
+    const n = innerHeight > innerWidth ? 'hero-vertical' : 'hero';
+    v.innerHTML = `<source src="/video/${n}.webm" type='video/webm; codecs="av01.0.08M.10"'><source src="/video/${n}.mp4" type="video/mp4">`;
+    v.muted = true;
+    v.addEventListener('playing', () => { v.classList.add('listo'); boton.hidden = false; }, { once: true });
+    v.preload = 'auto';
+    v.load();
+    v.addEventListener('canplaythrough', correr, { once: true });
+    addEventListener('scroll', correr, { passive: true });
+    document.addEventListener('visibilitychange', correr);
+    boton.addEventListener('click', () => {
+      pausado = !pausado;
+      boton.classList.toggle('pausado', pausado);
+      boton.setAttribute('aria-label', pausado ? 'Reproducir el video de fondo' : 'Pausar el video de fondo');
+      correr();
+    });
+  };
+  if (puede) document.readyState === 'complete' ? setTimeout(cargar, 300) : addEventListener('load', () => setTimeout(cargar, 300));
+</script>
+
 <style>
   .hero { position: sticky; top: 0; z-index: 0; min-height: 100svh; display: grid; align-items: end; color: #fff; background: #3c4040; overflow: hidden; }
   .hero :global(picture), .hero :global(picture img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; }
+  .hero-video.listo { opacity: 1; }
+  .hero-pausa { position: absolute; z-index: 2; right: var(--margen); bottom: 1.4rem; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #ffffff80; border-radius: 50%; background: #0003; color: #fff; cursor: pointer; }
+  .hero-pausa[hidden] { display: none; }
+  .hero-pausa:hover { background: #0007; }
+  .hero-pausa path { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .hero-pausa .r, .hero-pausa.pausado .p { display: none; }
+  .hero-pausa.pausado .r { display: block; }
   .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0006, #0003 25%, #0009 62%, #000c); }
+  .hero:has(.listo)::after { background: radial-gradient(ellipse 62% 44% at 50% 64%, #0009, #0006 45%, #0000 100%), linear-gradient(#0006, #0001 24%, #0003 50%, #0009); }
+  .hero:has(.listo) h1, .hero:has(.listo) .entrada { text-shadow: 0 0 28px #0009, 0 1px 3px #0005; }
   .hero-texto { position: relative; z-index: 1; padding: 6rem var(--margen) clamp(1.8rem, 8svh, 4.5rem); text-align: center; max-width: 72rem; margin: 0 auto; }
   .hero-texto h1 { font-size: min(clamp(2.7rem, 6.4vw, 6rem), 15svh); }
   .hero-texto p { max-width: 40ch; margin: 1.4rem auto 0; }
@@ -146,7 +152,7 @@ const tarjetas = [
 
   /* Capas: el hero se queda fijo y todo lo demás le pasa por encima. */
   .sobre { position: relative; z-index: 1; background: var(--papel); }
-  .sobre > :where(section:not(.servicios), .capa) { position: relative; z-index: 3; }
+  .sobre > :where(section, .capa) { position: relative; z-index: 3; }
   .manifiesto, .trabajo, .testimonio, .aliados, .dudas { background: var(--papel); }
   .curva { position: absolute; inset: auto 0 100%; height: clamp(28px, 5vw, 72px); margin-bottom: -1px; background: var(--papel); border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: bottom; transform: scaleY(0); }
   @media (prefers-reduced-motion: no-preference) {
@@ -165,24 +171,6 @@ const tarjetas = [
   }
   @keyframes encender { from { color: #2e2c2838; } to { color: var(--tinta); } }
 
-  /* "contents" deja que las tarjetas sigan fijas hasta que la sección siguiente las cubra. */
-  .servicios, .pila { display: contents; }
-  /* Folder: cada hoja queda 10px más abajo que la anterior, así se asoma su borde y las pestañas van juntas. */
-  .tarjeta { --c: var(--hueso); --alto: 46px; --ancho: clamp(150px, 15vw, 212px); --hueco: 12px; position: relative; z-index: 1; display: flex; flex-direction: column; padding: calc(1.5rem + var(--k) * 10px) var(--margen) 2.4rem; }
-  .tarjeta.salvia { --c: var(--salvia-clara); } .tarjeta.oro { --c: var(--oro-claro); }
-  .tarjeta:first-child { background: #22261f; }
-  .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .36; }
-  .tarjeta h2 { position: absolute; top: 1.5rem; left: var(--margen); height: var(--alto); display: flex; align-items: center; color: var(--papel); font-size: clamp(1.7rem, 2.5vw, 2.4rem); line-height: 1; white-space: nowrap; }
-  .pestana { position: relative; width: var(--ancho); height: var(--alto); margin-left: auto; margin-right: calc((2 - var(--k)) * (var(--ancho) + var(--hueco))); display: grid; place-items: center; background: var(--c); border-radius: 10px 10px 0 0; }
-  .tarjeta:nth-child(3) .hoja { border-top-right-radius: 0; }
-  .hoja { position: relative; background: var(--c); border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); padding: clamp(1.25rem, 2.6vw, 2.5rem); flex: 1; min-height: 520px; }
-  @media (min-height: 620px) { .tarjeta { position: sticky; top: 0; height: 100svh; } .hoja { min-height: 0; } }
-  .hoja .rev { min-height: 0; border-radius: 4px; }
-  .hoja-texto { display: flex; flex-direction: column; }
-  .hoja h3 { font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.08; }
-  dl { margin: auto 0 1.2rem; }
-  dl div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--linea); }
-  dd { margin: 0; }
 
   /* El título se queda en el centro y las fotos le pasan por encima. */
   .trabajo { padding-top: 0; }
@@ -224,13 +212,6 @@ const tarjetas = [
 
   @media (max-width: 800px) {
     .manifiesto .rev { margin-left: 0; } .manifiesto p { text-indent: 0; }
-    .tarjeta { --alto: 40px; --hueco: 8px; --ancho: calc((100vw - 2 * var(--margen) - 2 * var(--hueco)) / 3); padding-top: calc(4rem + var(--k) * 8px); padding-bottom: 1.2rem; }
-    .tarjeta h2 { top: .9rem; font-size: clamp(1.35rem, 6.2vw, 1.8rem); }
-    .tarjeta:first-child .hoja { border-top-left-radius: 0; }
-    .hoja { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 1.2rem; }
-    .hoja .rev { order: -1; }
-    .hoja h3 { font-size: 1.9rem; }
-    dl { margin: .9rem 0 .2rem; } dl div { grid-template-columns: 1fr; gap: 0; padding: .45rem 0; line-height: 1.35; }
     .muro figure:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
     .muro figure:nth-child(even) { margin-left: 18%; } .muro figure:nth-child(odd) { margin-right: 18%; }
     .dos { grid-template-columns: 1fr; }

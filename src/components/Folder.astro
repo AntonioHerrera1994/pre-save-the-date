@@ -1,0 +1,241 @@
+---
+// Folder del home: tres hojas que se enciman con el scroll. Cada cuadro abre una ficha con su información.
+// Los textos y las fotos están en src/data/folder.ts.
+import { Image } from 'astro:assets';
+import fondo from '../assets/img/fondo-mesa-flores.webp';
+import { tituloFolder, servicios, eventos, estilos, type Ficha } from '../data/folder';
+import { wa } from '../data/site';
+
+const archivos = {
+  ...import.meta.glob<{ default: ImageMetadata }>('../assets/img/*.webp', { eager: true }),
+  ...import.meta.glob<{ default: ImageMetadata }>('../assets/folder/*.webp', { eager: true }),
+};
+const dibujos = import.meta.glob<string>('../assets/folder/*.svg', { eager: true, query: '?url', import: 'default' });
+const foto = (n: string) => (archivos[`../assets/folder/${n}.webp`] ?? archivos[`../assets/img/${n}.webp`]).default;
+const dibujo = (n: string) => dibujos[`../assets/folder/${n}.svg`];
+const grupos: [string, Ficha[]][] = [['servicio', servicios], ['evento', eventos], ['estilo', estilos]];
+---
+<section class="servicios" aria-labelledby="t-servicios">
+  <div class="pila">
+    <article class="tarjeta" style="--k:0">
+      <Image class="fondo" src={fondo} alt="" widths={[800, 1800]} sizes="100vw" />
+      <h2 id="t-servicios">{tituloFolder}</h2>
+      <span class="pestana">Servicios</span>
+      <div class="hoja">
+        <div class="intro">
+          <h3>Elige por dónde empezar</h3>
+          <div class="mas">
+            <p>También hacemos</p>
+            {servicios.slice(3).map((s) => <button type="button" data-abre={s.id}>{s.nombre}</button>)}
+          </div>
+        </div>
+        <div class="cuadros">
+          {servicios.slice(0, 3).map((s, i) => (
+            <button type="button" class="cuadro" data-abre={s.id}>
+              <span class="rev" style={`--espera:${i * 0.12}s`}><Image src={foto(s.portada)} alt="" widths={[420, 700]} sizes="(max-width: 800px) 90vw, 24vw" /></span>
+              <b>{s.nombre}</b>
+            </button>
+          ))}
+        </div>
+      </div>
+    </article>
+
+    <article class="tarjeta salvia" style="--k:1">
+      <span class="pestana">Eventos</span>
+      <div class="hoja">
+        <div class="intro">
+          <h3>¿Qué van a celebrar?</h3>
+          <p class="pista">Abre un cuadro para ver los tipos de evento.</p>
+        </div>
+        <div class="cuadros">
+          {eventos.map((e) => (
+            <button type="button" class="cuadro ilustrado" data-abre={e.id}>
+              <i style={`--dibujo:url("${dibujo(e.portada)}")`}></i>
+              <b>{e.nombre}</b>
+              <small>{e.resumen}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    </article>
+
+    <article class="tarjeta oro" style="--k:2">
+      <span class="pestana">Estilos</span>
+      <div class="hoja ancha">
+        <div class="intro">
+          <h3>¿Con qué estilo se identifican?</h3>
+          <p class="pista">Abre un estilo para conocer su historia y ver imágenes.</p>
+        </div>
+        <div class="tiras">
+          {estilos.map((e) => (
+            <button type="button" class="tira" data-abre={e.id}>
+              <Image src={foto(e.portada)} alt="" widths={[360, 720]} sizes="(max-width: 800px) 60vw, 28vw" />
+              <b>{e.nombre}</b>
+            </button>
+          ))}
+        </div>
+      </div>
+    </article>
+  </div>
+
+  {grupos.map(([g, lista]) => lista.map((f, i) => (
+    <dialog class="ficha" id={f.id} aria-labelledby={`t-${f.id}`}>
+      <div class="papel">
+        <div class="datos">
+          <h3 id={`t-${f.id}`}>{f.nombre}</h3>
+          <p>{f.texto}</p>
+          {f.lista && <ul>{f.lista.map((l) => <li>{l}</li>)}</ul>}
+          <div class="acciones">
+            <a class="boton" href={wa(g === 'estilo' ? `¡Hola! Me gustó el estilo ${f.nombre} para mi evento.` : `¡Hola! Quiero cotizar: ${f.nombre}.`)} data-lugar="ficha">Cotizar por WhatsApp</a>
+            {f.url && <a class="enlace" href={f.url}>{f.enlace}</a>}
+          </div>
+        </div>
+        <div class:list={['fotos', `n${Math.min(f.fotos.length, 4)}`]}>
+          <div class="galeria">
+            {f.fotos.map(([n, alt]) => <Image src={foto(n)} alt={alt} widths={[420, 840]} sizes="(max-width: 800px) 44vw, 24vw" loading="lazy" />)}
+          </div>
+          {f.referencias && <p class="nota">Imágenes de referencia del estilo. Tu diseño se crea desde cero.</p>}
+        </div>
+      </div>
+      <div class="barra">
+        <button type="button" data-va={lista[(i - 1 + lista.length) % lista.length].id} aria-label={`Anterior: ${lista[(i - 1 + lista.length) % lista.length].nombre}`}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <button type="button" data-va={lista[(i + 1) % lista.length].id} aria-label={`Siguiente: ${lista[(i + 1) % lista.length].nombre}`}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+        <button type="button" data-cierra>Cerrar</button>
+      </div>
+    </dialog>
+  )))}
+</section>
+
+<script>
+  const fichas = document.querySelectorAll<HTMLDialogElement>('dialog.ficha');
+  let origen: HTMLElement | null = null;
+  const abrir = (id: string) => {
+    const d = document.getElementById(id) as HTMLDialogElement;
+    d.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+    d.showModal();
+    d.querySelector('.papel')!.scrollTop = 0;
+    (window as any).medir?.('abrir_ficha', { ficha: id });
+  };
+  document.querySelectorAll<HTMLElement>('[data-abre]').forEach((b) => b.addEventListener('click', () => { origen = b; abrir(b.dataset.abre!); }));
+  fichas.forEach((d) => {
+    const ir = (id: string) => { d.classList.add('cambia'); d.close(); d.classList.remove('cambia'); abrir(id); };
+    d.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const va = t.closest<HTMLElement>('[data-va]');
+      if (va) ir(va.dataset.va!);
+      else if (t === d || t.closest('[data-cierra]')) { d.close(); origen?.focus({ preventScroll: true }); }
+    });
+    d.addEventListener('keydown', (e) => {
+      const b = d.querySelectorAll<HTMLElement>('[data-va]');
+      if (e.key === 'ArrowLeft') ir(b[0].dataset.va!);
+      if (e.key === 'ArrowRight') ir(b[1].dataset.va!);
+    });
+    d.addEventListener('cancel', () => setTimeout(() => origen?.focus({ preventScroll: true })));
+  });
+</script>
+
+<style>
+  /* "contents" deja que las tarjetas sigan fijas hasta que la sección siguiente las cubra. */
+  .servicios, .pila { display: contents; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+  /* Cada hoja queda 10px más abajo que la anterior: así se asoma su borde y las pestañas van juntas. */
+  .tarjeta { --c: var(--hueso); --alto: 46px; --ancho: clamp(150px, 15vw, 212px); --hueco: 12px; position: relative; z-index: 1; display: flex; flex-direction: column; padding: calc(1.5rem + var(--k) * 10px) var(--margen) 2.4rem; }
+  .tarjeta.salvia { --c: var(--salvia-clara); } .tarjeta.oro { --c: var(--oro-claro); }
+  .tarjeta:first-child { background: #22261f; }
+  .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .36; }
+  h2 { position: absolute; top: 1.5rem; left: var(--margen); height: var(--alto); display: flex; align-items: center; color: var(--papel); font-size: clamp(1.7rem, 2.5vw, 2.4rem); line-height: 1; white-space: nowrap; }
+  .pestana { position: relative; width: var(--ancho); height: var(--alto); margin-left: auto; margin-right: calc((2 - var(--k)) * (var(--ancho) + var(--hueco))); display: grid; place-items: center; background: var(--c); border-radius: 10px 10px 0 0; }
+  .hoja { position: relative; background: var(--c); border-radius: 10px; display: grid; grid-template-columns: 1fr 2.7fr; gap: clamp(1.5rem, 3vw, 3rem); padding: clamp(1.25rem, 2.6vw, 2.5rem); flex: 1; min-height: 520px; }
+  .tarjeta:nth-child(3) .hoja { border-top-right-radius: 0; }
+  @media (min-height: 620px) { .tarjeta { position: sticky; top: 0; height: 100svh; } .hoja { min-height: 0; } }
+
+  .intro { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; min-width: 0; }
+  .hoja h3 { font-size: clamp(2rem, 3.3vw, 3.3rem); line-height: 1.08; }
+  .pista { margin: 0; max-width: 24ch; }
+  .mas p { margin: 0 0 .4rem; }
+  .mas button { display: block; width: 100%; padding: .7rem 0; border-top: 1px solid var(--linea); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .3em; transition: text-decoration-color .2s; }
+  .mas button:hover { text-decoration-color: currentColor; }
+
+  .cuadros { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.8rem, 1.4vw, 1.4rem); min-height: 0; }
+  .cuadro { position: relative; overflow: hidden; border-radius: 6px; min-height: 0; background: #0001; }
+  .cuadro .rev { position: absolute; inset: 0; display: block; }
+  .cuadro .rev::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(#0000, #000b); }
+  .cuadro :global(.rev.visto > img) { transition: scale 1.1s cubic-bezier(.2, .7, .2, 1); }
+  .cuadro:hover :global(.rev.visto > img) { scale: 1.05; }
+  .cuadro b { position: absolute; left: 1.1rem; right: 1.1rem; bottom: 1rem; color: #fff; font: 400 clamp(1.6rem, 2vw, 2.1rem)/1.1 var(--titulo); }
+
+  .ilustrado { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; padding: 1.4rem 1rem 1.5rem; background: #f2f4ef; transition: background .35s, translate .35s; }
+  .ilustrado:hover { background: #fff; translate: 0 -6px; }
+  .ilustrado i { flex: 1; width: 100%; min-height: 0; margin-bottom: 1rem; background: #74826a; mask: var(--dibujo) center / min(136%, 380px) auto no-repeat; transition: background .35s, scale .6s cubic-bezier(.2, .7, .2, 1); }
+  .ilustrado:hover i { background: var(--bosque); scale: 1.05; }
+  .ilustrado b { position: static; color: inherit; }
+  .ilustrado small { font-size: 1rem; padding-top: .3rem; }
+
+  /* Estilos: tiras que se abren al pasar el cursor */
+  .hoja.ancha { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 1.4rem; }
+  .ancha .intro { flex-direction: row; align-items: end; }
+  .ancha .pista { max-width: 30ch; }
+  .tiras { display: flex; gap: .6rem; min-height: 0; }
+  .tira { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 6px; transition: flex-grow .7s cubic-bezier(.2, .7, .2, 1); }
+  .tira:hover, .tira:focus-visible { flex-grow: 2.6; }
+  .tira :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tira::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 45%, #000b); }
+  .tira b { position: absolute; z-index: 1; left: 1rem; bottom: 1rem; color: #fff; font: 400 clamp(1.5rem, 1.9vw, 2rem)/1.02 var(--titulo); width: min-content; }
+
+  /* Ficha: una hoja que sale del folder */
+  .ficha { width: min(1120px, calc(100vw - 2rem)); max-width: none; max-height: none; height: min(720px, calc(100dvh - 2rem)); margin: auto; padding: 0; border: 0; border-radius: 10px; background: var(--papel); color: var(--tinta); overflow: hidden; }
+  .ficha::backdrop { background: #1d211acc; }
+  .papel { height: 100%; display: grid; grid-template-columns: 1fr 1.35fr; }
+  .datos { padding: clamp(1.4rem, 3vw, 2.8rem); display: flex; flex-direction: column; overflow-y: auto; }
+  .datos h3 { font-size: clamp(2.4rem, 4vw, 3.7rem); margin-bottom: 1.1rem; }
+  .datos ul { list-style: none; margin: .4rem 0 0; padding: 0; }
+  .datos li { padding: .55rem 0; border-top: 1px solid var(--linea); }
+  .datos .acciones { margin-top: auto; padding-top: 1.6rem; }
+  /* Las columnas van en .galeria, sin altura fija: si la tuviera, las fotos se irían a columnas ocultas. */
+  .galeria { columns: 2; column-gap: .6rem; }
+  .fotos { padding: .6rem; overflow-y: auto; overscroll-behavior: contain; background: var(--hueso); }
+  .fotos :global(img) { width: 100%; height: auto; border-radius: 4px; margin-bottom: .6rem; break-inside: avoid; }
+  .n3 .galeria { columns: 1; }
+  .n1 .galeria, .n2 .galeria { columns: auto; height: 100%; display: grid; gap: .6rem; grid-auto-rows: minmax(0, 1fr); }
+  .fotos.n1 :global(img), .fotos.n2 :global(img) { height: 100%; object-fit: cover; margin: 0; }
+  .nota { margin: .3rem .2rem .4rem; font-size: .95rem; }
+  .barra { position: absolute; top: 1.1rem; right: 1.1rem; display: flex; gap: .5rem; }
+  .barra button { min-width: 44px; height: 44px; padding: 0 .7rem; display: grid; place-items: center; background: var(--papel); border-radius: 99px; box-shadow: 0 1px 8px #0003; }
+  .barra button:last-child { padding: 0 1.2rem; }
+  .barra button:hover { background: var(--tinta); color: var(--papel); }
+  .barra svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  :global(html:has(dialog.ficha[open])) { overflow: hidden; scrollbar-gutter: stable; background: #2b2f27; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ficha[open] { animation: sacar .55s cubic-bezier(.2, .8, .2, 1); }
+    .ficha[open]::backdrop { animation: oscurecer .35s ease-out; }
+  }
+  @keyframes sacar { from { opacity: 0; transform: translateY(90px) rotate(-1.6deg); } }
+  @keyframes oscurecer { from { opacity: 0; } }
+
+  @media (max-width: 800px) {
+    .tarjeta { --alto: 40px; --hueco: 8px; --ancho: calc((100vw - 2 * var(--margen) - 2 * var(--hueco)) / 3); padding-top: calc(4rem + var(--k) * 8px); padding-bottom: 1.2rem; }
+    .tarjeta:first-child .hoja { border-top-left-radius: 0; }
+    h2 { top: .9rem; font-size: clamp(1.3rem, 5.9vw, 1.8rem); }
+    .hoja, .hoja.ancha { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 1rem; padding: 1.1rem; }
+    .intro, .ancha .intro { display: contents; }
+    .hoja h3 { font-size: 1.9rem; }
+    .pista { display: none; }
+    .hoja:has(.mas) { grid-template-rows: auto minmax(0, 1fr) auto; }
+    .mas { order: 3; display: flex; flex-wrap: wrap; gap: 0 1.1rem; align-items: center; } .mas p { width: 100%; margin: 0; }
+    .mas button { width: auto; border: 0; padding: .5rem 0; text-decoration-color: currentColor; }
+    .cuadros { grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); }
+    .cuadro b { bottom: .8rem; }
+    .ilustrado { display: grid; grid-template: 1fr auto auto 1fr / 38% 1fr; column-gap: 1rem; text-align: left; padding: .8rem; align-items: center; }
+    .ilustrado i { grid-area: 1 / 1 / -1 / 2; width: 100%; height: 100%; margin: 0; }
+    .ilustrado b { grid-area: 2 / 2; } .ilustrado small { grid-area: 3 / 2; font-size: .98rem; line-height: 1.3; }
+    .ilustrado i { mask-size: 128% auto; }
+    .tiras { overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -1.1rem; padding: 0 1.1rem; scroll-padding: 1.1rem; scrollbar-width: none; }
+    .tira, .tira:hover, .tira:focus-visible { flex: 0 0 64%; scroll-snap-align: start; }
+    .ficha { height: calc(100dvh - 1.5rem); width: calc(100vw - 1.5rem); }
+    .papel { display: block; overflow-y: auto; overscroll-behavior: contain; }
+    .datos { overflow: visible; padding: 4.6rem 1.3rem 1.6rem; } .fotos { overflow: visible; }
+    .n1 .galeria, .n2 .galeria { height: auto; grid-auto-rows: auto; } .fotos.n1 :global(img), .fotos.n2 :global(img) { height: auto; }
+    .barra { top: .8rem; right: .8rem; }
+  }
+</style>

@@ -33,9 +33,21 @@ Antes de mover el dominio:
 ## Efectos de scroll
 
 - Revelado de fotos: envuelve la imagen en `<div class="rev">` (agrega `fondo` para el desplazamiento suave). Está en `global.css`.
-- Capas del home: `.sobre`, `.tarjeta` y `.trabajo-cab` en `index.astro`. No pongas `overflow: hidden` en `.sobre`: rompe el efecto.
+- Capas del home: `.sobre` y `.trabajo-cab` en `index.astro`, y `.tarjeta` en `Folder.astro`. No pongas `overflow: hidden` en `.sobre`: rompe el efecto.
 - En animaciones con `animation-timeline` usa `animation-name`, no el atajo `animation`: al compilar se fusionan y Chrome las ignora.
 - Todo se apaga si la persona prefiere menos movimiento.
+
+## Folder del home
+
+- Textos, listas y fotos de Servicios, Eventos y Estilos: `src/data/folder.ts`. El diseño está en `src/components/Folder.astro`.
+- `referencias: true` muestra el aviso "Imágenes de referencia del estilo". Quítalo cuando todas las fotos de ese estilo sean propias.
+- Pendiente: cambiar las fotos de referencia por trabajos propios o con licencia.
+
+## Video del hero
+
+- Archivos en `public/video/`: `hero` (horizontal) y `hero-vertical` (celular), cada uno en `.webm` (AV1) y `.mp4` (respaldo). Dura 14 s y el ciclo no tiene corte.
+- La foto del brindis sigue siendo lo primero que carga; el video entra después. Si cambias el video, usa otro nombre de archivo para que no salga el anterior del caché.
+- Clips de Mixkit: 51557 (copas), 5204 (manos), 5189 (ramo), 5222 (anillo) y 5208 (ceremonia). Guarda sus páginas como respaldo de la licencia.
 
 ## Transición entre páginas (sobre con sello)
 
