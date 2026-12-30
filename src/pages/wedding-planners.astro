@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import foto from '../assets/img/mesa-numero.webp';
+import { SITE, wa } from '../data/site';
+const msj = '¡Hola! Soy wedding planner y quiero cotizar el Plan Planner para mis eventos.';
+const schema = [{ '@type': 'Service', name: 'Plan Planner', serviceType: 'Invitaciones digitales con RSVP para wedding planners', url: `${SITE}/wedding-planners/`, provider: { '@id': `${SITE}/#negocio` } }];
+const ventajas = [
+  ['Cada boda en su lugar', 'Configuramos la invitación y el panel de cada cliente. No tienes que tocar código.'],
+  ['Tu marca al frente', 'Eliges el branding con el que lo presentas a tus parejas.'],
+  ['Mesas y check-in', 'Consulta desde tu celular quién confirmó, quién llegó y en qué mesa va.'],
+  ['Proveedores y tareas', 'Lleva contactos y pendientes en el mismo panel que la lista de invitados.'],
+];
+---
+<Base titulo="Invitaciones digitales para wedding planners | Pre Save The Date" descripcion="Ofrece a cada cliente invitación digital con RSVP y panel de invitados con tu marca. Tarifa por volumen y configuración sin código. Cotiza." og="planners" miga="Wedding planners" schema={schema}>
+  <section class="portada">
+    <h1>Invitaciones digitales con RSVP para wedding planners</h1>
+    <div>
+      <p class="entrada">Agrega invitación, confirmaciones y mesas a tus paquetes. Nosotros configuramos cada evento y tú lo ofreces con tu marca.</p>
+      <div class="acciones"><a class="boton" href={wa(msj)} data-lugar="hero" data-plan="planner">Cotizar Plan Planner</a><a class="enlace" href="/invitaciones-digitales/#demo">Probar la demo</a></div>
+    </div>
+  </section>
+  <section class="cuerpo">
+    <div class="rev fondo"><Image src={foto} alt="Mesa de boda montada con número de mesa y copas" widths={[600, 1200]} sizes="(max-width: 800px) 100vw, 45vw" loading="eager" /></div>
+    <dl>{ventajas.map(([t, d]) => (<div><dt>{t}</dt><dd>{d}</dd></div>))}</dl>
+  </section>
+  <section class="seccion precio" aria-labelledby="t-precio">
+    <h2 id="t-precio">Precio según tus eventos</h2>
+    <div class="medida"><p class="entrada">El Plan Planner se cotiza a medida, con tarifa preferencial por volumen.</p><p>Para cotizarte necesitamos saber cuántos eventos tienes al año, cuántos invitados promedias y si quieres usar tu propia marca.</p></div>
+  </section>
+  <Cierre titulo="Empecemos con tu próximo evento" texto="Escríbenos con la fecha y el número de invitados." mensaje={msj} />
+</Base>
+<style>
+  .cuerpo { display: grid; grid-template-columns: .9fr 1.1fr; background: var(--salvia-clara); }
+  .cuerpo .rev { height: 100%; min-height: 420px; max-height: 900px; }
+  dl { margin: 0; padding: clamp(2rem, 5vw, 5rem) var(--margen); display: flex; flex-direction: column; justify-content: center; }
+  dl div { padding: 1.6rem 0; border-top: 1px solid var(--linea); } dt { font: 400 clamp(1.7rem, 2.8vw, 2.5rem)/1.1 var(--titulo); } dd { margin: .6rem 0 0; max-width: 46ch; }
+  .precio { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem 4rem; }
+  @media (max-width: 800px) { .cuerpo, .precio { grid-template-columns: 1fr; } .cuerpo .rev { height: 60vh; } }
+</style>

@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import foto from '../assets/img/pareja-blanco-negro.webp';
+const invitados = [
+  { n: 'Camila Torres', m: 4, p: 2, ok: true },
+  { n: 'Familia Ibarra', m: 9, p: 5, ok: true },
+  { n: 'Diego Salinas', m: 2, p: 1, ok: false },
+  { n: 'Valeria Cruz', m: 4, p: 2, ok: true },
+];
+---
+<div class="demo" id="demo-rsvp">
+  <div class="cel">
+    <Image src={foto} alt="" widths={[400, 700]} sizes="340px" />
+    <div class="inv">
+      <p>Nos casamos</p>
+      <h3>Renata &amp; Emiliano</h3>
+      <p>15 de septiembre</p>
+      <form>
+        <label for="demo-n">Diego, ¿cuántos asistirán?</label>
+        <select id="demo-n"><option value="1">1 persona</option><option value="2">2 personas</option></select>
+        <button type="submit" class="boton claro">Confirmar asistencia</button>
+        <p class="gracias" role="status"></p>
+      </form>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-top"><h3>Tu panel</h3><span>Evento de ejemplo</span></div>
+    <div class="num">
+      <p><b data-c>61</b> confirmados</p><p><b data-p>15</b> pendientes</p><p><b data-t>118</b> personas</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Invitado</th><th scope="col">Mesa</th><th scope="col">Personas</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        {invitados.map((i) => (
+          <tr data-fila={i.ok ? undefined : 'diego'}><th scope="row">{i.n}</th><td>{i.m}</td><td data-personas>{i.p}</td><td><span class:list={['est', { ok: i.ok }]}>{i.ok ? 'Confirmado' : 'Pendiente'}</span></td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="pista">Confirma en la invitación y mira cómo cambia la fila de Diego.</p>
+  </div>
+</div>
+<script>
+  const d = document.getElementById('demo-rsvp')!;
+  const q = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!;
+  let listo = false;
+  q<HTMLFormElement>('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    listo = !listo;
+    const n = Number(q<HTMLSelectElement>('select').value);
+    q('[data-c]').textContent = listo ? '62' : '61';
+    q('[data-p]').textContent = listo ? '14' : '15';
+    q('[data-t]').textContent = String(118 + (listo ? n : 0));
+    const fila = q('[data-fila]');
+    fila.classList.toggle('nuevo', listo);
+    fila.querySelector('[data-personas]')!.textContent = String(n);
+    const est = fila.querySelector('.est')!;
+    est.textContent = listo ? 'Confirmado' : 'Pendiente';
+    est.classList.toggle('ok', listo);
+    q<HTMLSelectElement>('select').disabled = listo;
+    q('form button').textContent = listo ? 'Cambiar respuesta' : 'Confirmar asistencia';
+    q('.gracias').textContent = listo ? '¡Gracias! Tu lugar está en la mesa 2.' : '';
+    (window as any).medir?.('view_demo');
+  });
+</script>
+<style>
+  .demo { display: grid; grid-template-columns: 340px 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .cel { position: relative; border-radius: 34px; overflow: hidden; aspect-ratio: 9 / 18; background: var(--tinta); color: #fff; border: 8px solid var(--tinta); width: 100%; max-width: 340px; margin: 0 auto; }
+  .cel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  .cel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 12%, #000c 46%, #000 56%); }
+  .inv { position: absolute; inset: auto 0 0; z-index: 1; padding: 1.5rem; text-align: center; }
+  .inv > p { margin: 0; } .inv h3 { font-size: 2.3rem; margin: .3rem 0; }
+  form { margin-top: 1.4rem; display: grid; gap: .6rem; }
+  select { font: inherit; min-height: 46px; border-radius: 99px; padding: 0 1.2rem; background: #0006; color: #fff; border: 1px solid #fff9; }
+  select option { color: #000; }
+  .gracias { min-height: 1.6em; margin: 0; }
+  .panel { background: #fff; border-radius: 12px; padding: clamp(1.1rem, 2.5vw, 2.2rem); min-width: 0; }
+  .panel-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .num { display: grid; grid-template-columns: repeat(3, 1fr); margin: 1.4rem 0; border-block: 1px solid var(--linea); }
+  .num p { margin: 0; padding: 1rem 0; } .num b { display: block; font: 400 clamp(2.2rem, 4vw, 3.4rem)/1 var(--titulo); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; font-weight: 400; padding: .85rem .4rem .85rem 0; border-bottom: 1px solid var(--linea); }
+  thead th { font-size: .9rem; color: #5d5a53; }
+  tr { transition: background .5s; } tr.nuevo { background: var(--salvia-clara); }
+  .est { display: inline-block; padding: .15rem .7rem; border-radius: 99px; background: var(--hueso); font-size: .92rem; }
+  .est.ok { background: #cddbc9; }
+  .pista { margin: 1.2rem 0 0; }
+  @media (max-width: 900px) { .demo { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { th:nth-child(3), td:nth-child(3) { display: none; } }
+</style>

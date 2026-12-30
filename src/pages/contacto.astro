@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, negocio, wa } from '../data/site';
+const schema = [{ '@type': 'ContactPage', name: 'Contacto', url: `${SITE}/contacto/`, about: { '@id': `${SITE}/#negocio` } }];
+---
+<Base titulo="Contacto y asesoría creativa | Pre Save The Date" descripcion="Cuéntanos de tu boda, XV años o evento y agenda una asesoría creativa por WhatsApp o formulario. Atendemos desde Tijuana a todo México." og="contacto" miga="Contacto" schema={schema}>
+  <div class="contacto">
+    <div>
+      <h1>Agenda tu asesoría creativa</h1>
+      <p class="entrada">Cuéntanos qué celebras y cuándo. Con eso te recomendamos por dónde empezar.</p>
+      <p><a class="boton" href={wa('¡Hola! Quiero agendar una asesoría creativa.')} data-lugar="contacto">Escribir por WhatsApp</a></p>
+      <p><a href={`tel:${negocio.telefono.replace(/ /g, '')}`}>{negocio.telefono}</a><br /><a href={`mailto:${negocio.correo}`}>{negocio.correo}</a></p>
+    </div>
+    <form name="asesoria" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="empresa-web">
+      <input type="hidden" name="form-name" value="asesoria" />
+      <p hidden><label>No llenar <input name="empresa-web" tabindex="-1" autocomplete="off" /></label></p>
+      <label>Nombre<input name="nombre" required autocomplete="name" /></label>
+      <label>Celular<input name="celular" type="tel" required autocomplete="tel" /></label>
+      <label>Correo<input name="correo" type="email" required autocomplete="email" /></label>
+      <label>Tipo de evento
+        <select name="tipo_evento" required><option value="">Elige una opción</option><option>Boda</option><option>Boda civil</option><option>XV años</option><option>Baby shower</option><option>Cumpleaños o aniversario</option><option>Evento corporativo</option><option>Otro</option></select>
+      </label>
+      <label>Fecha del evento (opcional)<input name="fecha" type="date" /></label>
+      <label>Estilo que te gusta (opcional)
+        <select name="coleccion"><option value="">Aún no lo sé</option><option>Editorial</option><option>Soft Romance</option><option>Minimal</option><option>Beach</option><option>Boho</option><option>Colorful</option></select>
+      </label>
+      <label class="ancho">Cuéntanos más (opcional)<textarea name="mensaje" rows="4"></textarea></label>
+      <label class="ancho acepto"><input type="checkbox" name="privacidad" value="acepto" required /><span>Leí el <a href="/aviso-de-privacidad/">aviso de privacidad</a>.</span></label>
+      <button class="boton" type="submit">Enviar</button>
+    </form>
+  </div>
+</Base>
+<script>
+  // La página /gracias/ lee estos datos para registrar generate_lead una sola vez.
+  document.querySelector<HTMLFormElement>('form[name=asesoria]')!.addEventListener('submit', (e) => {
+    const f = new FormData(e.target as HTMLFormElement);
+    try { sessionStorage.setItem('lead', JSON.stringify({ tipo_evento: f.get('tipo_evento'), coleccion: f.get('coleccion') || 'sin definir' })); } catch {}
+  });
+</script>
+<style>
+  .contacto { display: grid; grid-template-columns: 1fr 1.1fr; gap: 3rem clamp(2rem, 7vw, 7rem); padding: clamp(2.5rem, 6vw, 5.5rem) var(--margen) var(--aire); }
+  h1 { font-size: clamp(2.7rem, 5vw, 4.8rem); margin-bottom: 1.4rem; } .contacto p { max-width: 40ch; } .contacto > div p { margin-bottom: 1.5rem; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 1.5rem; align-content: start; }
+  label { display: grid; gap: .35rem; align-content: end; }
+  input, select, textarea { font: inherit; color: inherit; width: 100%; min-height: 48px; background: #fff; border: 1px solid #8b877d; border-radius: 6px; padding: .6rem .8rem; }
+  .ancho { grid-column: 1 / -1; } .acepto { grid-template-columns: 22px 1fr; gap: .8rem; align-items: center; } .acepto input { min-height: 0; width: 22px; height: 22px; accent-color: var(--bosque); }
+  form button { justify-self: start; }
+  @media (max-width: 900px) { .contacto { grid-template-columns: 1fr; } } @media (max-width: 520px) { form { grid-template-columns: 1fr; } }
+</style>

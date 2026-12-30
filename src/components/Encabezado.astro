@@ -1,0 +1,61 @@
+---
+import Logo from '../assets/logo.svg?raw';
+import { menu, negocio, wa } from '../data/site';
+const { sobreFoto = false } = Astro.props;
+const aqui = Astro.url.pathname;
+---
+<header class:list={['enc', { 'sobre-foto': sobreFoto }]}>
+  <a class="logo" href="/" aria-label="Pre Save The Date, inicio" set:html={Logo} />
+  <nav class="directo" aria-label="Accesos principales">
+    <a href="/invitaciones-digitales/" aria-current={aqui === '/invitaciones-digitales/' ? 'page' : undefined}>Invitaciones digitales</a>
+    <a href="/paquetes/" aria-current={aqui === '/paquetes/' ? 'page' : undefined}>Paquetes</a>
+    <a href="/portafolio/" aria-current={aqui === '/portafolio/' ? 'page' : undefined}>Portafolio</a>
+  </nav>
+  <button class="abrir" type="button" aria-haspopup="dialog">Menú</button>
+</header>
+
+<dialog class="menu" aria-label="Menú">
+  <div class="menu-top">
+    <span class="logo" aria-hidden="true" set:html={Logo} />
+    <button class="cerrar" type="button">Cerrar</button>
+  </div>
+  <nav aria-label="Menú principal">
+    <ul>
+      {menu.map((m) => <li><a href={m.url} aria-current={aqui === m.url ? 'page' : undefined}>{m.texto}</a></li>)}
+    </ul>
+  </nav>
+  <div class="menu-pie">
+    <a href={wa()} data-lugar="menu">WhatsApp {negocio.telefono}</a>
+    <a href={`mailto:${negocio.correo}`}>{negocio.correo}</a>
+  </div>
+</dialog>
+
+<script>
+  const d = document.querySelector<HTMLDialogElement>('dialog.menu')!;
+  document.querySelector('.abrir')!.addEventListener('click', () => d.showModal());
+  d.querySelector('.cerrar')!.addEventListener('click', () => d.close());
+</script>
+
+<style>
+  .enc { display: flex; align-items: center; gap: 2.5rem; padding: 1.1rem var(--margen); color: var(--tinta); }
+  .enc.sobre-foto { position: absolute; inset: 0 0 auto; z-index: 5; color: #fff; }
+  .logo { display: block; width: 116px; color: inherit; flex: none; }
+  .logo :global(svg) { display: block; width: 100%; height: auto; }
+  .directo { margin-left: auto; display: flex; gap: 2rem; }
+  .directo a { text-decoration: none; padding: .5rem 0; }
+  .directo a:hover, .directo a[aria-current] { text-decoration: underline; text-underline-offset: .4em; text-decoration-thickness: 1px; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 99px; padding: .5rem 1.2rem; cursor: pointer; min-height: 44px; }
+  .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: 0 0 2rem; background: var(--bosque); color: var(--papel); }
+  .menu[open] { display: flex; flex-direction: column; }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem var(--margen); }
+  .menu nav { margin: auto 0; padding: 1rem var(--margen); }
+  .menu ul { list-style: none; margin: 0; padding: 0; }
+  .menu li a { display: inline-block; font-family: var(--titulo); font-size: clamp(2.1rem, 7.2vh, 4.4rem); line-height: 1.22; text-decoration: none; }
+  .menu li a:hover, .menu li a[aria-current] { color: var(--oro-claro); }
+  .menu-pie { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; padding: 0 var(--margen); }
+  @media (max-width: 800px) {
+    .directo { display: none; }
+    .enc .abrir { margin-left: auto; }
+    .logo { width: 100px; }
+  }
+</style>

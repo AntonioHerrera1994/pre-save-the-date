@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import foto from '../assets/img/moodboard.webp';
+import { SITE, negocio } from '../data/site';
+const schema = [{ '@type': 'AboutPage', name: 'Quiénes somos', url: `${SITE}/nosotros/`, about: { '@id': `${SITE}/#negocio` } }];
+// Pendiente: nombre, foto, rol y años de experiencia de quien firma la marca (y su schema Person).
+---
+<Base titulo="Quiénes somos | Pre Save The Date by Define Creative Studio" descripcion="Pre Save The Date es la marca de bodas y eventos de Define Creative Studio. Desde Tijuana diseñamos save the date, invitaciones digitales y papelería." og="nosotros" miga="Nosotros" schema={schema}>
+  <section class="portada">
+    <h1>Quiénes somos</h1>
+    <p class="entrada">Pre Save The Date es la marca de bodas y eventos de <a href={negocio.estudioUrl}>Define Creative Studio</a>. Trabajamos desde Tijuana con parejas, familias y wedding planners de México.</p>
+  </section>
+  <section class="cuerpo">
+    <div class="rev"><Image src={foto} alt="Moodboard de boda con paleta, tipografía, flores y papelería" widths={[600, 1200]} sizes="(max-width: 800px) 100vw, 48vw" loading="eager" /></div>
+    <div>
+      <h2>Cómo trabajamos</h2>
+      <p class="entrada">Tratamos cada boda como una pieza editorial: primero la historia y después el diseño.</p>
+      <p>Antes de elegir una tipografía definimos qué quieren que sientan sus invitados. De ahí salen la paleta, el monograma, las fotos, la invitación y cada pieza impresa.</p>
+      <p>Cada proyecto lleva plan de trabajo, agenda de entrega, manual de identidad de la boda y pruebas de impresión.</p>
+      <p><a class="enlace" href="/aliados/">Conocer a los aliados con los que trabajamos</a></p>
+    </div>
+  </section>
+  <Cierre />
+</Base>
+<style>
+  .cuerpo { display: grid; grid-template-columns: 1fr 1fr; background: var(--hueso); }
+    .cuerpo > div:not(.rev) { padding: clamp(2.5rem, 6vw, 6rem) var(--margen); align-self: center; } .cuerpo p { max-width: 50ch; } h2 { margin-bottom: 1.5rem; }
+  @media (max-width: 800px) { .cuerpo { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import { aliados, wa } from '../data/site';
+const logos = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
+---
+<Base titulo="Proveedores de boda recomendados en Tijuana | Pre Save The Date" descripcion="Floristas, fotógrafos, ambientación, repostería y mesas de quesos con los que colaboramos en bodas de Tijuana y Baja California. Conoce a cada aliado." og="aliados" miga="Aliados">
+  <section class="portada">
+    <h1>Aliados y proveedores de boda</h1>
+    <p class="entrada">Los proveedores con los que colaboramos en bodas de Tijuana y Baja California: flores, ambientación, fotografía, mesas de quesos y repostería.</p>
+  </section>
+  <section class="lista" aria-label="Aliados">
+    {aliados.map((a) => (
+      <article>
+        <div class="logo"><Image src={logos[`../assets/logos/${a.logo}.png`].default} alt={`Logotipo de ${a.nombre}`} width={320} /></div>
+        <div><h2>{a.nombre}</h2><p>{a.giro}. {a.detalle}</p></div>
+        <p>{a.texto}</p>
+      </article>
+    ))}
+  </section>
+  <section class="seccion unir">
+    <h2>¿Eres proveedor o wedding planner?</h2>
+    <div class="medida"><p>Si trabajas en bodas en Baja California, cuéntanos de tu negocio. Si organizas eventos, conoce el <a href="/wedding-planners/">Plan Planner</a>.</p>
+    <a class="boton" href={wa('¡Hola! Soy proveedor de bodas y me interesa colaborar.')} data-lugar="aliados">Proponer una colaboración</a></div>
+  </section>
+  <Cierre />
+</Base>
+<style>
+  .lista { margin: 0 var(--margen); }
+  article { display: grid; grid-template-columns: 220px 1fr 1.2fr; gap: 1.5rem clamp(1.5rem, 5vw, 5rem); align-items: center; padding: 2rem 0; border-top: 1px solid var(--linea); }
+  article p { margin: 0; } h2 { font-size: clamp(2rem, 3.4vw, 3rem); } article h2 { margin-bottom: .5rem; }
+  .logo { height: 150px; display: grid; place-items: center; } .logo img { max-height: 140px; max-width: 180px; width: auto; }
+  .unir { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem 4rem; } .unir p { margin-bottom: 1.5rem; }
+  @media (max-width: 800px) { article, .unir { grid-template-columns: 1fr; } .logo { place-items: center start; height: 110px; } .logo img { max-height: 100px; } }
+</style>

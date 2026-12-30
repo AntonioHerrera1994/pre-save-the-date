@@ -1,0 +1,163 @@
+---
+import '../styles/global.css';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import Sobre from '../components/Sobre.astro';
+import { SITE, PUBLICO, negocio } from '../data/site';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  og?: string;
+  schema?: Record<string, unknown>[];
+  miga?: string;
+  noindex?: boolean;
+  sobreFoto?: boolean;
+}
+const { titulo, descripcion, og = 'home', schema = [], miga, noindex = false, sobreFoto = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE).href;
+const imagen = `${SITE}/og/${og}.jpg`;
+const oculto = noindex || !PUBLICO;
+
+const grafo: Record<string, unknown>[] = [
+  {
+    '@type': 'ProfessionalService',
+    '@id': `${SITE}/#negocio`,
+    name: negocio.nombre,
+    alternateName: `${negocio.nombre} by ${negocio.estudio}`,
+    description: 'Branding de boda, dirección creativa e invitaciones digitales con RSVP para bodas y eventos.',
+    url: `${SITE}/`,
+    logo: `${SITE}/logo.png`,
+    image: `${SITE}/og/home.jpg`,
+    telephone: negocio.telefono,
+    email: negocio.correo,
+    priceRange: '$850 - $32,500 MXN',
+    areaServed: [
+      { '@type': 'City', name: 'Tijuana' },
+      { '@type': 'State', name: 'Baja California' },
+      { '@type': 'Country', name: 'México' },
+    ],
+    parentOrganization: { '@type': 'Organization', name: negocio.estudio, url: negocio.estudioUrl },
+    sameAs: [negocio.instagram, negocio.tiktok, negocio.facebook],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE}/#sitio`,
+    url: `${SITE}/`,
+    name: negocio.nombre,
+    inLanguage: 'es-MX',
+    publisher: { '@id': `${SITE}/#negocio` },
+  },
+  ...schema,
+];
+if (miga) {
+  grafo.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: miga, item: canonical },
+    ],
+  });
+}
+const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={oculto ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={negocio.nombre} />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link rel="stylesheet" href="https://use.typekit.net/cgr3ppi.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://use.typekit.net/cgr3ppi.css" /></noscript>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Transición: si la página anterior cerró el sobre, esta empieza con el sobre cerrado (ver Sobre.astro).
+      try {
+        var s = JSON.parse(sessionStorage.getItem('sobre'));
+        sessionStorage.removeItem('sobre');
+        if (s && Date.now() - s.t < 15000) {
+          window.__sobre = s;
+          document.documentElement.classList.add('sobre-cerrado');
+          // Las letras ya están en caché: se cargan antes de pintar para que el nombre no brinque.
+          document.write('<link rel="stylesheet" href="https://use.typekit.net/cgr3ppi.css">');
+          // Seguro: si algo falla, el sobre nunca se queda tapando la página.
+          setTimeout(function () {
+            var c = document.documentElement.classList;
+            if (c.contains('sobre-cerrado')) { c.remove('sobre-cerrado', 'sobre-rapido'); dispatchEvent(new Event('sobre:abre')); }
+          }, 4000);
+        }
+      } catch (e) {}
+    </script>
+    <script type="application/ld+json" is:inline set:html={jsonld} />
+  </head>
+  <body>
+    <Sobre />
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <Encabezado sobreFoto={sobreFoto} />
+    <main id="contenido"><slot /></main>
+    <Pie />
+
+    {PUBLICO && (
+      <script is:inline define:vars={{ ga: negocio.ga4, px: negocio.metaPixel }}>
+        // Solo mide en el dominio real, para no ensuciar los datos con pruebas.
+        if (location.hostname === 'pre-savethedate.com') {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', ga);
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
+          fbq('init', px);
+          fbq('track', 'PageView');
+          window.addEventListener('load', function () {
+            setTimeout(function () {
+              ['https://www.googletagmanager.com/gtag/js?id=' + ga, 'https://connect.facebook.net/en_US/fbevents.js'].forEach(function (src) {
+                var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s);
+              });
+            }, 1200);
+          });
+        }
+      </script>
+    )}
+    <script>
+      // Revela cada foto una sola vez, cuando ya se asomó en pantalla.
+      const ver = new IntersectionObserver((fotos) => fotos.forEach((f) => {
+        if (!f.isIntersecting) return;
+        f.target.classList.add('visto');
+        ver.unobserve(f.target);
+      }), { rootMargin: '0px 0px -18% 0px' });
+      const revelar = () => document.querySelectorAll('.rev').forEach((f) => ver.observe(f));
+      // Si llegamos dentro del sobre, las fotos esperan a que se abra.
+      if (document.documentElement.classList.contains('sobre-cerrado')) addEventListener('sobre:abre', revelar, { once: true });
+      else revelar();
+
+      // Eventos: click_whatsapp y select_plan. generate_lead vive en /gracias/ y view_demo en la demo.
+      const w = window as any;
+      w.medir = (evento: string, datos: Record<string, string> = {}) => {
+        w.gtag?.('event', evento, datos);
+        if (evento === 'click_whatsapp' || evento === 'generate_lead') w.fbq?.('track', 'Lead');
+      };
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="wa.me/"]');
+        if (!a) return;
+        w.medir('click_whatsapp', { ubicacion: a.dataset.lugar || 'contenido', pagina: location.pathname });
+        if (a.dataset.plan) w.medir('select_plan', { plan: a.dataset.plan });
+      });
+    </script>
+  </body>
+</html>

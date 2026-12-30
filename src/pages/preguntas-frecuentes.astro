@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import Faq from '../components/Faq.astro';
+import { SITE, faqs } from '../data/site';
+const temas = [...new Set(faqs.map((f) => f.tema))];
+const schema = [{ '@type': 'FAQPage', '@id': `${SITE}/preguntas-frecuentes/#faq`, mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.p, acceptedAnswer: { '@type': 'Answer', text: f.r } })) }];
+---
+<Base titulo="Preguntas frecuentes sobre invitaciones digitales y paquetes" descripcion="Cuánto cuesta, cuánto tarda y cuántos cambios incluye tu invitación digital o paquete de boda. Respuestas claras antes de contratar." og="faq" miga="Preguntas frecuentes" schema={schema}>
+  <section class="portada">
+    <h1>Preguntas frecuentes</h1>
+    <p class="entrada">Precios, tiempos y cambios de las <a href="/invitaciones-digitales/">invitaciones digitales</a> y los <a href="/paquetes/">paquetes de diseño</a>.</p>
+  </section>
+  <div class="temas">
+    {temas.map((t) => (<section><h2>{t}</h2><Faq items={faqs.filter((f) => f.tema === t)} /></section>))}
+  </div>
+  <Cierre titulo="¿Tienes otra pregunta?" texto="Escríbenos por WhatsApp y la resolvemos contigo." />
+</Base>
+<style>
+  .temas { padding: 0 var(--margen) var(--aire); display: grid; gap: 4.5rem; }
+  section:not(.portada) { display: grid; grid-template-columns: 1fr 1.8fr; gap: 1.5rem 4rem; } .temas h2 { font-size: clamp(2rem, 3.2vw, 2.9rem); }
+  @media (max-width: 800px) { section:not(.portada) { grid-template-columns: 1fr; } }
+</style>

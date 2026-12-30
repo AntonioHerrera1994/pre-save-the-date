@@ -1,0 +1,201 @@
+---
+// Transición entre páginas: la página actual se guarda en un sobre, se sella con cera
+// y el sobre se abre en la página siguiente. Los tiempos están en el <style> de abajo.
+import { getImage } from 'astro:assets';
+import sello from '../assets/sobre/sello-cera.webp';
+import papel from '../assets/sobre/papel.webp';
+import { menu, menuPie } from '../data/site';
+
+const cera = await getImage({ src: sello, width: 400, format: 'webp' });
+const nombres: Record<string, string> = Object.fromEntries([...menu, ...menuPie].map((m) => [m.url, m.texto]));
+nombres['/'] = 'Pre Save The Date';
+nombres['/aviso-de-privacidad/'] = 'Aviso de privacidad';
+---
+<div id="sobre" popover="manual" aria-hidden="true" data-nombres={JSON.stringify(nombres)} data-papel={papel.src} style={`--papel-sobre:url(${papel.src})`}>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <clipPath id="s-izq" clipPathUnits="objectBoundingBox"><path d="M-.01 -.01L.49 .485Q.515 .51 .49 .535L-.01 1.01Z" /></clipPath>
+      <clipPath id="s-der" clipPathUnits="objectBoundingBox"><path d="M1.01 -.01L.51 .485Q.485 .51 .51 .535L1.01 1.01Z" /></clipPath>
+      <clipPath id="s-aba" clipPathUnits="objectBoundingBox"><path d="M-.01 1.01L.462 .492Q.5 .45 .538 .492L1.01 1.01Z" /></clipPath>
+      <clipPath id="s-arr" clipPathUnits="objectBoundingBox"><path d="M-.01 -.01L.458 .558Q.5 .61 .542 .558L1.01 -.01Z" /></clipPath>
+    </defs>
+  </svg>
+  <div class="velo"></div>
+  <div class="cuerpo">
+    {[
+      ['izq', 'M-1 -1L49 48.5Q51.5 51 49 53.5L-1 101'],
+      ['der', 'M101 -1L51 48.5Q48.5 51 51 53.5L101 101'],
+      ['aba', 'M-1 101L46.2 49.2Q50 45 53.8 49.2L101 101'],
+      ['arr', 'M-1 -1L45.8 55.8Q50 61 54.2 55.8L101 -1'],
+    ].map(([n, d]) => (
+      <div class={`solapa ${n}`}>
+        <svg class="sombra" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={d} /></svg>
+        <div class="hoja-s" style={`clip-path:url(#s-${n})`}><i></i></div>
+        <svg class="canto" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d={d} />
+          {n === 'arr' && <path class="hilo" d="M3.6 -1L46.7 51.3Q50 55.4 53.3 51.3L96.4 -1" />}
+        </svg>
+      </div>
+    ))}
+    <p class="destino"></p>
+    <div class="sello">
+      <img class="mitad a" src={cera.src} alt="" width="400" height="400" decoding="sync" fetchpriority="low" />
+      <img class="mitad b" src={cera.src} alt="" width="400" height="400" decoding="sync" fetchpriority="low" />
+    </div>
+  </div>
+</div>
+<script is:inline>
+  // Si venimos de otra página del sitio, el sobre ya aparece cerrado desde el primer cuadro.
+  if (window.__sobre) {
+    document.querySelector('#sobre .destino').textContent = window.__sobre.n;
+    if (window.__sobre.r) document.documentElement.classList.add('sobre-rapido');
+  }
+</script>
+
+<script>
+  const raiz = document.documentElement;
+  const sobre = document.getElementById('sobre')!;
+  const nombres: Record<string, string> = JSON.parse(sobre.dataset.nombres!);
+  const calma = matchMedia('(prefers-reduced-motion: reduce)');
+  const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const terminan = () => Promise.race([
+    Promise.all(sobre.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))),
+    espera(2200),
+  ]);
+  const limpiar = () => {
+    raiz.classList.remove('sobre-cierra', 'sobre-cerrado', 'sobre-abre', 'sobre-rapido');
+    if (sobre.matches(':popover-open')) sobre.hidePopover();
+  };
+
+  // 1. Llegada: abrir el sobre cuando la portada de la página ya está lista.
+  if (raiz.classList.contains('sobre-cerrado')) (async () => {
+    const foto = document.querySelector<HTMLImageElement>('main img');
+    await Promise.race([Promise.all([foto?.decode().catch(() => {}), document.fonts.ready]), espera(350)]);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    raiz.classList.replace('sobre-cerrado', 'sobre-abre');
+    dispatchEvent(new Event('sobre:abre'));
+    await terminan();
+    limpiar();
+  })();
+
+  // 2. Salida: cerrar el sobre y después cambiar de página.
+  let saliendo = false;
+  document.addEventListener('click', async (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target || a.hasAttribute('download') || a.origin !== location.origin || a.pathname === location.pathname) return;
+    if (calma.matches) return;
+    e.preventDefault();
+    if (saliendo) return;
+    saliendo = true;
+    const n = nombres[a.pathname] ?? '';
+    let r = false;
+    try { r = !!sessionStorage.getItem('sobre-visto'); } catch {}
+    limpiar();
+    sobre.querySelector('.destino')!.textContent = n;
+    raiz.classList.toggle('sobre-rapido', r);
+    raiz.classList.add('sobre-cierra');
+    try { sobre.showPopover(); } catch {}
+    await terminan();
+    raiz.classList.replace('sobre-cierra', 'sobre-cerrado');
+    try {
+      sessionStorage.setItem('sobre-visto', '1');
+      sessionStorage.setItem('sobre', JSON.stringify({ t: Date.now(), n, r }));
+    } catch {}
+    location.href = a.href;
+  });
+
+  // Al volver con el botón "atrás" el navegador restaura la página como quedó: hay que quitar el sobre.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    saliendo = false;
+    limpiar();
+    document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+    try { sessionStorage.removeItem('sobre'); } catch {}
+  });
+
+  // La textura se descarga cuando la página ya terminó de cargar.
+  addEventListener('load', () => setTimeout(() => { new Image().src = sobre.dataset.papel!; }, 800));
+</script>
+
+<style is:global>
+  /* --v es la duración: .9 la primera vez, más rápido en las siguientes. */
+  #sobre { --v: .9; --sello: clamp(138px, 24vmin, 240px); display: none; position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; z-index: 100; color: #2e3329; contain: strict; }
+  .sobre-rapido #sobre { --v: .6; }
+  .sobre-cierra #sobre, .sobre-cerrado #sobre, .sobre-abre #sobre { display: block; }
+  .sobre-cerrado { background: #a9b6a3; }
+  .sobre-abre #sobre { pointer-events: none; }
+  #sobre .velo { position: absolute; inset: 0; background: #23271f; opacity: .45; }
+  #sobre .cuerpo, #sobre .solapa, #sobre .hoja-s, #sobre .hoja-s i, #sobre .solapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #sobre .solapa { will-change: transform; backface-visibility: hidden; }
+  #sobre .hoja-s { background: var(--papel-sobre) 0 0 / 256px, var(--luz), var(--tono); }
+  #sobre .izq { --tono: #a3b19d; --luz: linear-gradient(90deg, #fff2 0, #0000 45%, #0002 100%); }
+  #sobre .der { --tono: #9fad99; --luz: linear-gradient(270deg, #0000 40%, #0002 100%); }
+  #sobre .aba { --tono: #adbaa7; --luz: linear-gradient(0deg, #0001, #ffffff1f 60%); }
+  #sobre .arr { --tono: #b7c4b1; --luz: linear-gradient(180deg, #0001, #ffffff2e 58%); transform-origin: 50% 0; }
+  #sobre .hoja-s i { background: #1b1f18; opacity: 0; }
+  #sobre .sombra { overflow: visible; fill: #1d2119; opacity: .34; filter: blur(9px); translate: 0 7px; }
+  #sobre .izq .sombra, #sobre .der .sombra { opacity: .2; }
+  #sobre .canto { overflow: visible; fill: none; stroke: #ffffff70; }
+  #sobre .canto path { stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+  #sobre .canto .hilo { stroke: #cdb582; stroke-width: 1.4px; }
+  #sobre .sello { position: absolute; left: 50%; top: 56%; width: var(--sello); height: var(--sello); margin: calc(var(--sello) / -2) 0 0 calc(var(--sello) / -2); }
+  #sobre .sello::before { content: ''; position: absolute; inset: 9%; border-radius: 50%; background: #171a13; opacity: .5; filter: blur(10px); translate: 0 9px; }
+  #sobre .mitad { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #sobre .mitad.a { clip-path: polygon(0 0, 56% 0, 50% 17%, 58% 33%, 47% 50%, 55% 66%, 46% 82%, 51% 100%, 0 100%); }
+  #sobre .mitad.b { clip-path: polygon(55.6% 0, 100% 0, 100% 100%, 50.6% 100%, 45.6% 82%, 54.6% 66%, 46.6% 50%, 57.6% 33%, 49.6% 17%); }
+  #sobre .destino { position: absolute; left: 1rem; right: 1rem; top: calc(56% + var(--sello) * .62); margin: 0; text-align: center; font: 400 clamp(1.9rem, 4.6vmin, 3rem)/1.15 var(--titulo); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Cerrar */
+    .sobre-cierra #sobre .velo { animation: s-velo calc(420ms * var(--v)) ease-out both; }
+    .sobre-cierra #sobre .izq { animation: s-izq calc(520ms * var(--v)) cubic-bezier(.6, 0, .15, 1) both; }
+    .sobre-cierra #sobre .der { animation: s-der calc(520ms * var(--v)) cubic-bezier(.6, 0, .15, 1) both; }
+    .sobre-cierra #sobre .aba { animation: s-aba calc(520ms * var(--v)) cubic-bezier(.6, 0, .15, 1) calc(90ms * var(--v)) both; }
+    .sobre-cierra #sobre .arr { animation: s-arr calc(600ms * var(--v)) cubic-bezier(.55, 0, .2, 1) calc(230ms * var(--v)) both; }
+    .sobre-cierra #sobre .arr i { animation: s-luz calc(600ms * var(--v)) ease-out calc(230ms * var(--v)) both; }
+    .sobre-cierra #sobre .destino { animation: s-nombre calc(380ms * var(--v)) ease-out calc(700ms * var(--v)) both; }
+    .sobre-cierra #sobre .sello { animation: s-sellar calc(420ms * var(--v)) cubic-bezier(.3, 0, .2, 1) calc(720ms * var(--v)) both; }
+    .sobre-cierra #sobre .cuerpo { animation: s-golpe calc(210ms * var(--v)) ease-out calc(900ms * var(--v)) both; }
+    /* Si la red tarda, el sello respira mientras llega la página */
+    .sobre-cerrado #sobre .sello { animation: s-respira 1.6s ease-in-out .5s infinite; }
+
+    /* Abrir */
+    .sobre-abre #sobre .velo { animation: s-velo calc(700ms * var(--v)) ease-in calc(220ms * var(--v)) reverse both; }
+    .sobre-abre #sobre .sello { animation: s-presion calc(170ms * var(--v)) ease-out both; }
+    .sobre-abre #sobre .sello::before { animation: s-adios calc(160ms * var(--v)) linear calc(130ms * var(--v)) forwards; }
+    .sobre-abre #sobre .mitad.a { animation: s-rompe-a calc(460ms * var(--v)) cubic-bezier(.3, .1, .5, 1) calc(140ms * var(--v)) both; }
+    .sobre-abre #sobre .mitad.b { animation: s-rompe-b calc(460ms * var(--v)) cubic-bezier(.3, .1, .5, 1) calc(140ms * var(--v)) both; }
+    .sobre-abre #sobre .destino { animation: s-adios calc(240ms * var(--v)) ease-in calc(120ms * var(--v)) both; }
+    .sobre-abre #sobre .arr { animation: s-arr-abre calc(720ms * var(--v)) cubic-bezier(.6, 0, .3, 1) calc(230ms * var(--v)) both; }
+    .sobre-abre #sobre .arr i { animation: s-luz calc(720ms * var(--v)) ease-in calc(230ms * var(--v)) reverse both; }
+    .sobre-abre #sobre .aba { animation: s-aba-abre calc(680ms * var(--v)) cubic-bezier(.65, 0, .25, 1) calc(470ms * var(--v)) both; }
+    .sobre-abre #sobre .izq { animation: s-izq-abre calc(660ms * var(--v)) cubic-bezier(.65, 0, .25, 1) calc(560ms * var(--v)) both; }
+    .sobre-abre #sobre .der { animation: s-der-abre calc(660ms * var(--v)) cubic-bezier(.65, 0, .25, 1) calc(560ms * var(--v)) both; }
+    .sobre-abre #sobre .cuerpo { animation: s-entrar calc(1000ms * var(--v)) cubic-bezier(.5, 0, .4, 1) calc(230ms * var(--v)) both; }
+    /* El título de la página sube como la tarjeta que sale del sobre */
+    .sobre-cerrado main h1 { opacity: 0; }
+    .sobre-abre main h1 { animation: s-titulo .9s cubic-bezier(.2, .7, .2, 1) .5s both; }
+  }
+
+  @keyframes s-velo { from { opacity: 0; } }
+  @keyframes s-izq { from { transform: translateX(-54%); } }
+  @keyframes s-der { from { transform: translateX(54%); } }
+  @keyframes s-aba { from { transform: translateY(58%); } }
+  @keyframes s-arr { from { transform: perspective(1700px) rotateX(112deg); } to { transform: perspective(1700px) rotateX(0); } }
+  @keyframes s-luz { from { opacity: .5; } to { opacity: 0; } }
+  @keyframes s-nombre { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes s-sellar { 0% { opacity: 0; transform: scale(1.9) rotate(-9deg); } 50% { opacity: 1; transform: scale(.94); } 74% { transform: scale(1.025); } 100% { transform: none; } }
+  @keyframes s-golpe { 30% { transform: scale(1.012); } }
+  @keyframes s-respira { 50% { transform: scale(1.035); } }
+  @keyframes s-presion { 60% { transform: scale(.94); } 100% { transform: scale(1); } }
+  @keyframes s-adios { to { opacity: 0; } }
+  @keyframes s-rompe-a { 0% { transform: none; } 22% { transform: translate(-3%, 1%) rotate(-2deg); opacity: 1; } 100% { transform: translate(-46%, 40%) rotate(-24deg) scale(1.08); opacity: 0; } }
+  @keyframes s-rompe-b { 0% { transform: none; } 22% { transform: translate(3%, 0) rotate(2deg); opacity: 1; } 100% { transform: translate(46%, 32%) rotate(22deg) scale(1.08); opacity: 0; } }
+  @keyframes s-arr-abre { from { transform: perspective(1700px) rotateX(0); } to { transform: perspective(1700px) rotateX(114deg); } }
+  @keyframes s-aba-abre { to { transform: translateY(60%); } }
+  @keyframes s-izq-abre { to { transform: translateX(-56%); } }
+  @keyframes s-der-abre { to { transform: translateX(56%); } }
+  @keyframes s-entrar { to { transform: scale(1.1); } }
+  @keyframes s-titulo { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
+</style>

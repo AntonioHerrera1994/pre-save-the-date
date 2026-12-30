@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { wa } from '../data/site';
+---
+<Base titulo="Recibimos tu mensaje | Pre Save The Date" descripcion="Gracias por escribir a Pre Save The Date." noindex>
+  <section class="portada">
+    <h1>Recibimos tu mensaje</h1>
+    <div><p class="entrada">Te contactaremos con los datos que dejaste. Si prefieres adelantar, escríbenos por WhatsApp.</p>
+    <div class="acciones"><a class="boton" href={wa('¡Hola! Acabo de llenar el formulario del sitio.')} data-lugar="gracias">Abrir WhatsApp</a><a class="enlace" href="/portafolio/">Ver portafolio</a></div></div>
+  </section>
+</Base>
+<script>
+  window.addEventListener('load', () => {
+    try {
+      const d = sessionStorage.getItem('lead');
+      if (d) { (window as any).medir('generate_lead', JSON.parse(d)); sessionStorage.removeItem('lead'); }
+    } catch {}
+  });
+</script>

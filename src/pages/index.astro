@@ -1,0 +1,241 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import Faq from '../components/Faq.astro';
+import hero from '../assets/img/brindis-boda.webp';
+import collage from '../assets/img/collage-civil.webp';
+import fondo from '../assets/img/fondo-mesa-flores.webp';
+import moodboard from '../assets/img/moodboard.webp';
+import celulares from '../assets/img/invitaciones-digitales-celulares.webp';
+import servilleta from '../assets/img/servilleta-ilustrada.webp';
+import pareja from '../assets/img/lourdes-armando-4.webp';
+import papeleria from '../assets/img/papeleria-boda.webp';
+import postal from '../assets/img/postal-save-the-date.webp';
+import web from '../assets/img/sitio-web-laptop.webp';
+import { aliados, faqs, wa } from '../data/site';
+
+const logos = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
+const manifiesto = 'Pre Save The Date es un estudio de branding de boda y dirección creativa en Tijuana. Trabajamos con parejas, familias y wedding planners para que el save the date, la invitación, la papelería y la web hablen el mismo idioma: el suyo.'.split(' ');
+
+const tarjetas = [
+  {
+    etiqueta: 'Identidad', color: 'hueso', titulo: 'Una identidad que solo puede ser la suya',
+    foto: moodboard, alt: 'Moodboard de boda con paleta, flores, tipografía y papelería', url: '/paquetes/', enlace: 'Ver paquetes de diseño',
+    servicios: [['Dirección creativa', 'La estética de tu evento, del primer detalle al último.'], ['Branding de autor', 'Logotipo, monograma y paleta propios.'], ['Estilismo visual', 'Cada elemento cuenta la misma historia.']],
+  },
+  {
+    etiqueta: 'Digital', color: 'salvia', titulo: 'La invitación que también organiza tu lista',
+    foto: celulares, alt: 'Invitaciones digitales para boda abiertas en varios celulares', url: '/invitaciones-digitales/', enlace: 'Ver invitaciones digitales',
+    servicios: [['Invitación digital', 'Interactiva, con mapa, música y cuenta regresiva.'], ['RSVP', 'Confirmaciones y mesas en un solo panel.'], ['Website', 'Los detalles y recuerdos en un solo lugar.']],
+  },
+  {
+    etiqueta: 'Contenido', color: 'oro', titulo: 'Imágenes para anunciarlo y para recordarlo',
+    foto: servilleta, alt: 'Copa de champaña y servilleta ilustrada con las mascotas de los novios', url: '/paquetes/#contenido-evento', enlace: 'Ver contenido para el evento',
+    servicios: [['Fotografía Save The Date', 'Incluida en los tres paquetes.'], ['Reels', 'Piezas con ritmo para anunciar tu evento.'], ['El día del evento', 'Clips verticales listos en 24 a 48 horas.']],
+  },
+];
+---
+<Base
+  titulo="Branding de boda y dirección creativa | Pre Save The Date"
+  descripcion="Branding de boda, save the date, invitación digital con RSVP y papelería con una sola identidad visual. Paquetes desde $12,500 MXN + IVA. Agenda tu asesoría."
+  og="home"
+  sobreFoto
+>
+  <section class="hero">
+    <Picture src={hero} formats={['avif']} fallbackFormat="webp" alt="Pareja brindando con champaña el día de su boda" widths={[640, 1080, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="hero-texto">
+      <h1>Branding de boda y dirección creativa para tu celebración</h1>
+      <p class="entrada">Save the date, invitación digital y papelería con una sola identidad visual.</p>
+      <div class="acciones">
+        <a class="boton claro" href={wa('¡Hola! Quiero una asesoría creativa para mi evento.')} data-lugar="hero">Agenda tu asesoría</a>
+        <a class="enlace" href="/invitaciones-digitales/">Ver invitaciones digitales</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="sobre">
+  <div class="curva" aria-hidden="true"></div>
+  <section class="manifiesto seccion">
+    <div class="rev"><Image src={collage} alt="Papelería de boda civil con fotografías, carta y postal" widths={[480, 1080]} sizes="(max-width: 800px) 92vw, 620px" /></div>
+    <p style={`--n:${manifiesto.length}`}>
+      {manifiesto.map((w, i) => (<><span style={`--i:${i}`}>{w}</span>{' '}</>))}
+    </p>
+  </section>
+
+  <section class="servicios" aria-labelledby="t-servicios">
+    <div class="pila">
+      {tarjetas.map((t, i) => (
+        <article class={`tarjeta ${t.color}`} style={`--k:${i}`}>
+          {i === 0 && (<Image class="fondo" src={fondo} alt="" widths={[800, 1800]} sizes="100vw" />)}
+          {i === 0 && (<h2 id="t-servicios">Seis servicios, una sola historia</h2>)}
+          <span class="pestana">{t.etiqueta}</span>
+          <div class="hoja">
+            <div class="hoja-texto">
+              <h3>{t.titulo}</h3>
+              <dl>{t.servicios.map(([n, d]) => (<div><dt>{n}</dt><dd>{d}</dd></div>))}</dl>
+              <a class="enlace" href={t.url}>{t.enlace}</a>
+            </div>
+            <div class="rev"><Image src={t.foto} alt={t.alt} widths={[480, 800, 1300]} sizes="(max-width: 800px) 90vw, 46vw" /></div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="trabajo seccion" aria-labelledby="t-trabajo">
+    <div class="trabajo-cab">
+      <h2 id="t-trabajo">Bodas que se reconocen a primera vista</h2>
+      <a class="enlace" href="/portafolio/">Ver portafolio</a>
+    </div>
+    <div class="muro">
+      <figure><div class="rev"><Image src={pareja} alt="Lourdes y Armando en su sesión save the date" widths={[480, 900]} sizes="(max-width: 800px) 90vw, 40vw" /></div><figcaption><b>Lourdes &amp; Armando</b> Save the date</figcaption></figure>
+      <figure><div class="rev"><Image src={postal} alt="Postal save the date en blanco y negro con retrato de pareja" widths={[480, 1000]} sizes="(max-width: 800px) 90vw, 32vw" /></div><figcaption><b>Postal</b> Save the date</figcaption></figure>
+      <figure><div class="rev"><Image src={papeleria} alt="Papelería de boda con menús, tarjetas y fotografías sobre la mesa" widths={[480, 1000]} sizes="(max-width: 800px) 90vw, 32vw" /></div><figcaption><b>Papelería</b> Mesa y detalles</figcaption></figure>
+      <figure><div class="rev"><Image src={web} alt="Sitio web de boda abierto en una laptop" widths={[480, 1000]} sizes="(max-width: 800px) 90vw, 40vw" /></div><figcaption><b>Sitio de boda</b> Web y digital</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="precios" aria-labelledby="t-precios">
+    <h2 id="t-precios">¿Por dónde quieren empezar?</h2>
+    <div class="dos">
+      <a href="/invitaciones-digitales/">
+        <h3>Invitación digital</h3>
+        <p>Para compartir por WhatsApp y recibir confirmaciones. Entrega promedio en 48 horas.</p>
+        <p class="precio"><small>Desde</small> $850 <small>MXN</small></p>
+        <span class="enlace">Ver planes</span>
+      </a>
+      <a href="/paquetes/">
+        <h3>Paquete de diseño</h3>
+        <p>Fotografía Save The Date, identidad e invitación bajo una misma dirección creativa.</p>
+        <p class="precio"><small>Desde</small> $12,500 <small>MXN + IVA</small></p>
+        <span class="enlace">Comparar paquetes</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="testimonio seccion">
+    <blockquote>
+      <p>“Cuidaron cada detalle como si fuera propio; hoy podemos decir que tuvimos la invitación que siempre soñamos.”</p>
+      <footer>Antonio &amp; Sarai, recién casados</footer>
+    </blockquote>
+  </section>
+
+  <section class="aliados seccion" aria-labelledby="t-aliados">
+    <div><h2 id="t-aliados">Trabajamos con</h2><a class="enlace" href="/aliados/">Conocer a los aliados</a></div>
+    <ul>{aliados.map((a) => (<li><Image src={logos[`../assets/logos/${a.logo}.png`].default} alt={a.nombre} width={220} /></li>))}</ul>
+  </section>
+
+  <section class="dudas seccion" aria-labelledby="t-dudas">
+    <div><h2 id="t-dudas">Antes de escribirnos</h2><a class="enlace" href="/preguntas-frecuentes/">Ver todas las preguntas</a></div>
+    <Faq items={[faqs[0], faqs[1], faqs[6], faqs[9], faqs[10]]} />
+  </section>
+
+  <div class="capa"><Cierre /></div>
+  </div>
+</Base>
+
+<style>
+  .hero { position: sticky; top: 0; z-index: 0; min-height: 100svh; display: grid; align-items: end; color: #fff; background: #3c4040; overflow: hidden; }
+  .hero :global(picture), .hero :global(picture img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0006, #0003 25%, #0009 62%, #000c); }
+  .hero-texto { position: relative; z-index: 1; padding: 6rem var(--margen) clamp(1.8rem, 8svh, 4.5rem); text-align: center; max-width: 72rem; margin: 0 auto; }
+  .hero-texto h1 { font-size: min(clamp(2.7rem, 6.4vw, 6rem), 15svh); }
+  .hero-texto p { max-width: 40ch; margin: 1.4rem auto 0; }
+  .hero-texto .acciones { justify-content: center; }
+
+  /* Capas: el hero se queda fijo y todo lo demás le pasa por encima. */
+  .sobre { position: relative; z-index: 1; background: var(--papel); }
+  .sobre > :where(section:not(.servicios), .capa) { position: relative; z-index: 3; }
+  .manifiesto, .trabajo, .testimonio, .aliados, .dudas { background: var(--papel); }
+  .curva { position: absolute; inset: auto 0 100%; height: clamp(28px, 5vw, 72px); margin-bottom: -1px; background: var(--papel); border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: bottom; transform: scaleY(0); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) { .curva { animation-name: curvar; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 1px 100svh; } }
+  }
+  /* Sin curva al abrir la página: crece al empezar el scroll y se aplana al llegar arriba. */
+  @keyframes curvar { 0%, 100% { transform: scaleY(0); } 30%, 50% { transform: scaleY(1); } }
+
+  .manifiesto { padding-bottom: calc(var(--aire) * .8); }
+  .manifiesto .rev { width: min(620px, 100%); margin: 0 0 clamp(2rem, 5vw, 4rem) 26%; }
+  .manifiesto p { font-family: var(--titulo); font-size: clamp(1.75rem, 3.7vw, 3.35rem); line-height: 1.22; text-indent: 26%; margin: 0; text-wrap: wrap; view-timeline: --m block; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .manifiesto span { animation-name: encender; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --m; animation-range: cover calc(16% + var(--i) / var(--n) * 38%) cover calc(22% + var(--i) / var(--n) * 38%); }
+    }
+  }
+  @keyframes encender { from { color: #2e2c2838; } to { color: var(--tinta); } }
+
+  /* "contents" deja que las tarjetas sigan fijas hasta que la sección siguiente las cubra. */
+  .servicios, .pila { display: contents; }
+  /* Folder: cada hoja queda 10px más abajo que la anterior, así se asoma su borde y las pestañas van juntas. */
+  .tarjeta { --c: var(--hueso); --alto: 46px; --ancho: clamp(150px, 15vw, 212px); --hueco: 12px; position: relative; z-index: 1; display: flex; flex-direction: column; padding: calc(1.5rem + var(--k) * 10px) var(--margen) 2.4rem; }
+  .tarjeta.salvia { --c: var(--salvia-clara); } .tarjeta.oro { --c: var(--oro-claro); }
+  .tarjeta:first-child { background: #22261f; }
+  .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .36; }
+  .tarjeta h2 { position: absolute; top: 1.5rem; left: var(--margen); height: var(--alto); display: flex; align-items: center; color: var(--papel); font-size: clamp(1.7rem, 2.5vw, 2.4rem); line-height: 1; white-space: nowrap; }
+  .pestana { position: relative; width: var(--ancho); height: var(--alto); margin-left: auto; margin-right: calc((2 - var(--k)) * (var(--ancho) + var(--hueco))); display: grid; place-items: center; background: var(--c); border-radius: 10px 10px 0 0; }
+  .tarjeta:nth-child(3) .hoja { border-top-right-radius: 0; }
+  .hoja { position: relative; background: var(--c); border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); padding: clamp(1.25rem, 2.6vw, 2.5rem); flex: 1; min-height: 520px; }
+  @media (min-height: 620px) { .tarjeta { position: sticky; top: 0; height: 100svh; } .hoja { min-height: 0; } }
+  .hoja .rev { min-height: 0; border-radius: 4px; }
+  .hoja-texto { display: flex; flex-direction: column; }
+  .hoja h3 { font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.08; }
+  dl { margin: auto 0 1.2rem; }
+  dl div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--linea); }
+  dd { margin: 0; }
+
+  /* El título se queda en el centro y las fotos le pasan por encima. */
+  .trabajo { padding-top: 0; }
+  .trabajo-cab { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; text-align: center; }
+  .trabajo-cab h2 { max-width: 15ch; font-size: clamp(2.7rem, 6.6vw, 6.2rem); }
+  .muro { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(3rem, 8vw, 8rem) 1.5rem; align-items: start; pointer-events: none; }
+  .muro figure { margin: 0; padding: 10px 10px 0; background: #fff; border-radius: 4px; pointer-events: auto; }
+  .muro .rev { aspect-ratio: 4 / 5; }
+  .muro figure, figcaption { transition: background .5s, opacity .8s .5s; }
+  :global(.js) .muro figure:has(.rev:not(.visto)) { background: transparent; }
+  :global(.js) .muro figure:has(.rev:not(.visto)) figcaption { opacity: 0; }
+  .muro figure:nth-child(1) { grid-column: 1 / 6; } .muro figure:nth-child(2) { grid-column: 8 / 12; margin-top: 9rem; }
+  .muro figure:nth-child(3) { grid-column: 2 / 6; } .muro figure:nth-child(4) { grid-column: 7 / 13; margin-top: 5rem; }
+  figcaption { padding: .8rem .2rem .9rem; display: flex; justify-content: space-between; gap: 1rem; }
+  figcaption b { font-weight: 400; }
+
+  .precios { background: var(--bosque); color: var(--papel); padding: var(--aire) var(--margen); }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(2.5rem, 6vw, 5rem); border-top: 1px solid #f5f4f055; }
+  .dos > a { text-decoration: none; padding: 2rem 2rem .5rem 0; }
+  .dos > a + a { border-left: 1px solid #f5f4f055; padding-left: 2rem; }
+  .dos > a:hover .enlace { text-decoration-thickness: 2px; }
+  .dos p { max-width: 38ch; margin-top: .8rem; }
+  .dos .precio { font: 400 clamp(3rem, 7vw, 6.2rem)/1 var(--titulo); margin: clamp(2rem, 5vw, 4.5rem) 0 1rem; max-width: none; }
+  .precio small { font: 400 1.0625rem var(--texto); }
+
+  .testimonio { text-align: center; }
+  blockquote { margin: 0 auto; max-width: 60rem; }
+  blockquote p { font: 400 clamp(2rem, 4.4vw, 4rem)/1.15 var(--titulo); text-wrap: balance; }
+
+  .aliados { padding-top: 0; }
+  .aliados > div, .dudas > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .5rem 2rem; }
+  .aliados h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); }
+  .aliados ul { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--linea); }
+  .aliados li { display: grid; place-items: center; height: 190px; }
+  .aliados li img { max-width: 130px; max-height: 110px; width: auto; object-fit: contain; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+
+  .dudas { padding-top: 0; display: grid; grid-template-columns: 1fr 1.5fr; gap: 2.5rem 4rem; }
+  .dudas > div:first-child { flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+
+  @media (max-width: 800px) {
+    .manifiesto .rev { margin-left: 0; } .manifiesto p { text-indent: 0; }
+    .tarjeta { --alto: 40px; --hueco: 8px; --ancho: calc((100vw - 2 * var(--margen) - 2 * var(--hueco)) / 3); padding-top: calc(4rem + var(--k) * 8px); padding-bottom: 1.2rem; }
+    .tarjeta h2 { top: .9rem; font-size: clamp(1.35rem, 6.2vw, 1.8rem); }
+    .tarjeta:first-child .hoja { border-top-left-radius: 0; }
+    .hoja { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 1.2rem; }
+    .hoja .rev { order: -1; }
+    .hoja h3 { font-size: 1.9rem; }
+    dl { margin: .9rem 0 .2rem; } dl div { grid-template-columns: 1fr; gap: 0; padding: .45rem 0; line-height: 1.35; }
+    .muro figure:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
+    .muro figure:nth-child(even) { margin-left: 18%; } .muro figure:nth-child(odd) { margin-right: 18%; }
+    .dos { grid-template-columns: 1fr; }
+    .dos > a + a { border-left: 0; border-top: 1px solid #f5f4f055; padding-left: 0; margin-top: 1.5rem; }
+    .aliados ul { grid-template-columns: 1fr 1fr; } .aliados li { height: 140px; } .aliados li:last-child { grid-column: 1 / -1; }
+    .dudas { grid-template-columns: 1fr; }
+  }
+</style>

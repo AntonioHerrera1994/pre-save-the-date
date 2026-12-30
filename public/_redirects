@@ -1,0 +1,13 @@
+# Páginas de WordPress que cambian de URL
+/invitaciones-digitales-rsvp/  /invitaciones-digitales/   301
+/galeria/                      /portafolio/               301
+/trusted-partners/             /aliados/                  301
+/coming-soon/                  /                          301
+/elementor-hf/*                /                          301
+/faq/                          /preguntas-frecuentes/     301
+# Temporal: cambiar cuando exista el blog
+/blog/*                        /                          302
+
+# FASE 2: invitaciones de clientes. Activar con su subdominio definitivo ANTES de mover el DNS.
+# /paty-eduardo/          https://SUBDOMINIO/   301
+# /pre-save-invitacion/   https://SUBDOMINIO/   301

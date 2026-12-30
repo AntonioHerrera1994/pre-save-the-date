@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import a1 from '../assets/img/lourdes-armando-1.webp';
+import a2 from '../assets/img/lourdes-armando-2.webp';
+import a3 from '../assets/img/lourdes-armando-3.webp';
+import a4 from '../assets/img/lourdes-armando-4.webp';
+import cel from '../assets/img/invitaciones-digitales-celulares.webp';
+import postal from '../assets/img/postal-save-the-date.webp';
+import papel from '../assets/img/papeleria-boda.webp';
+import web from '../assets/img/sitio-web-boda.webp';
+import letrero from '../assets/img/letrero-bienvenida.webp';
+import servilleta from '../assets/img/servilleta-ilustrada.webp';
+const piezas = [
+  { f: cel, t: 'Invitación digital', alt: 'Ejemplos de invitaciones digitales para boda en celular con cuenta regresiva e itinerario' },
+  { f: postal, t: 'Postal save the date', alt: 'Postal save the date en blanco y negro' },
+  { f: papel, t: 'Papelería', alt: 'Menús, tarjetas y fotografías sobre la mesa de boda' },
+  { f: web, t: 'Sitio web de boda', alt: 'Diseño de sitio web de boda con ubicación, cuenta regresiva e historia' },
+  { f: letrero, t: 'Letrero de bienvenida', alt: 'Letrero de boda con el retrato de la mascota de los novios' },
+  { f: servilleta, t: 'Servilletas ilustradas', alt: 'Servilleta de boda ilustrada con dos mascotas' },
+];
+---
+<Base titulo="Ejemplos de invitaciones digitales y branding de boda | Pre Save The Date" descripcion="Portafolio de Pre Save The Date: ejemplos de invitaciones digitales, save the date, papelería y sitios web de boda con una sola identidad visual." og="portafolio" miga="Portafolio">
+  <section class="portada">
+    <h1>Portafolio de bodas</h1>
+    <p class="entrada">Ejemplos de invitaciones digitales, save the date, papelería y sitios web que comparten una misma dirección creativa.</p>
+  </section>
+
+  <section class="caso" aria-labelledby="t-caso">
+    <div class="tira">
+      <div class="rev"><Image src={a1} alt="Lourdes y Armando bailando en su sesión save the date" widths={[480, 1000]} sizes="(max-width: 800px) 50vw, 25vw" loading="eager" /></div>
+      <div class="rev"><Image src={a2} alt="Detalle del anillo de compromiso de Lourdes" widths={[480, 1000]} sizes="(max-width: 800px) 50vw, 25vw" loading="eager" /></div>
+      <div class="rev"><Image src={a3} alt="Retrato de Lourdes y Armando" widths={[480, 1000]} sizes="(max-width: 800px) 50vw, 25vw" /></div>
+      <div class="rev"><Image src={a4} alt="Armando inclina a Lourdes en un paso de baile" widths={[480, 1000]} sizes="(max-width: 800px) 50vw, 25vw" /></div>
+    </div>
+    <div class="caso-t">
+      <h2 id="t-caso">Lourdes &amp; Armando</h2>
+      <div><p>Boda en Tijuana, 20 de junio de 2026</p><p class="medida">Ceremonia íntima al atardecer, con invitación digital animada, cuenta regresiva y RSVP integrado.</p></div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-piezas">
+    <h2 id="t-piezas">Piezas del estudio</h2>
+    <div class="piezas">
+      {piezas.map((p) => (<figure><div class="rev"><Image src={p.f} alt={p.alt} widths={[480, 1000]} sizes="(max-width: 800px) 90vw, 32vw" /></div><figcaption>{p.t}</figcaption></figure>))}
+    </div>
+    <p class="medida cierre-p">¿Quieres algo así para tu evento? Conoce las <a href="/invitaciones-digitales/">invitaciones digitales con RSVP</a> o los <a href="/paquetes/">paquetes de diseño</a>.</p>
+  </section>
+  <Cierre />
+</Base>
+<style>
+  .tira { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .tira .rev:nth-child(2) { --espera: .12s; } .tira .rev:nth-child(3) { --espera: .24s; } .tira .rev:nth-child(4) { --espera: .36s; }
+  .caso-t { padding: 2rem var(--margen) 0; display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem 4rem; } .caso-t p { margin: 0 0 .5rem; }
+  .piezas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4rem 1.5rem; margin-top: 3rem; }
+  figure { margin: 0; }
+  figcaption { padding-top: .7rem; }
+  .cierre-p { margin-top: 2rem; }
+  @media (max-width: 800px) { .tira { grid-template-columns: 1fr 1fr; } .caso-t { grid-template-columns: 1fr; } .piezas { grid-template-columns: 1fr; } }
+</style>

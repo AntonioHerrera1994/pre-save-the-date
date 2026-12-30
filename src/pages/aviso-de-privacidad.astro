@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { negocio } from '../data/site';
+// BORRADOR: completar razonSocial y domicilio en src/data/site.ts y revisar con un abogado antes de publicar.
+const responsable = negocio.razonSocial || `${negocio.nombre}, marca de ${negocio.estudio}`;
+const domicilio = negocio.domicilio || 'Tijuana, Baja California, México';
+---
+<Base titulo="Aviso de privacidad | Pre Save The Date" descripcion="Qué datos personales recaba Pre Save The Date, para qué los usa y cómo ejercer tus derechos de acceso, rectificación, cancelación y oposición." miga="Aviso de privacidad">
+  <section class="portada"><h1>Aviso de privacidad</h1><p>{responsable}, con domicilio en {domicilio}, es responsable del uso y la protección de tus datos personales.</p></section>
+  <div class="legal">
+    <h2>Qué datos recabamos</h2>
+    <p>Nombre, celular, correo, tipo y fecha de evento, preferencias de estilo y lo que escribas en el mensaje. No pedimos datos sensibles; te pedimos no incluirlos.</p>
+    <h2>Para qué los usamos</h2>
+    <p>Para responder tu solicitud, preparar una cotización, prestar el servicio que contrates y dar seguimiento a tu evento. Con fines secundarios, podemos medir el uso del sitio y la efectividad de nuestra publicidad. Si no quieres que usemos tus datos para esos fines, escríbenos a <a href={`mailto:${negocio.correo}`}>{negocio.correo}</a>.</p>
+    <h2>Con quién se comparten</h2>
+    <p>Usamos proveedores que tratan datos por nuestra cuenta, como el servicio que aloja el sitio y recibe el formulario. No vendemos tus datos. Fuera de eso, solo los compartimos con tu consentimiento o cuando la ley lo exige.</p>
+    <h2>Cookies y medición</h2>
+    <p>El sitio usa Google Analytics y el píxel de Meta para saber qué páginas se visitan y medir anuncios. Puedes bloquear o borrar las cookies desde tu navegador.</p>
+    <h2>Tus derechos</h2>
+    <p>Puedes acceder a tus datos, corregirlos, pedir que se eliminen, oponerte a su uso o revocar tu consentimiento. Escribe a <a href={`mailto:${negocio.correo}`}>{negocio.correo}</a> con tu nombre, un medio de contacto, una identificación y tu solicitud.</p>
+    <h2>Cambios</h2>
+    <p>Publicaremos en esta página cualquier cambio a este aviso.</p>
+  </div>
+</Base>
+<style> .legal { padding: 0 var(--margen) var(--aire); max-width: 52rem; } h2 { font-size: 1.9rem; margin: 2.2rem 0 .6rem; } </style>

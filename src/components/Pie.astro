@@ -1,0 +1,41 @@
+---
+import Logo from '../assets/logo.svg?raw';
+import { menuPie, negocio, wa } from '../data/site';
+---
+<footer>
+  <div class="cuerpo">
+    <div class="marca">
+      <div class="logo" set:html={Logo} />
+      <p>Branding de boda, dirección creativa e invitaciones digitales. Desde Tijuana para todo México.</p>
+    </div>
+    <nav aria-label="Pie de página">
+      <ul>{menuPie.map((m) => <li><a href={m.url}>{m.texto}</a></li>)}</ul>
+    </nav>
+    <ul class="contacto">
+      <li><a href={wa()} data-lugar="footer">WhatsApp {negocio.telefono}</a></li>
+      <li><a href={`mailto:${negocio.correo}`}>{negocio.correo}</a></li>
+      <li><a href={negocio.instagram} rel="me noopener">Instagram</a></li>
+      <li><a href={negocio.tiktok} rel="me noopener">TikTok</a></li>
+      <li><a href={negocio.facebook} rel="me noopener">Facebook</a></li>
+    </ul>
+  </div>
+  <div class="legal">
+    <span>© {new Date().getFullYear()} Pre Save The Date by <a href={negocio.estudioUrl}>{negocio.estudio}</a></span>
+    <a href="/aviso-de-privacidad/">Aviso de privacidad</a>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--bosque); color: var(--papel); padding: clamp(3.5rem, 8vw, 7rem) var(--margen) 1.5rem; }
+  .cuerpo { display: grid; grid-template-columns: 1.4fr 1.2fr 1fr; gap: 3rem; }
+  .logo { width: min(280px, 60vw); }
+  .logo :global(svg) { width: 100%; height: auto; display: block; }
+  .marca p { max-width: 34ch; margin-top: 1.5rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  nav ul { columns: 2; }
+  li { break-inside: avoid; }
+  li a { display: inline-block; padding: .4rem 0; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; margin-top: clamp(3rem, 7vw, 6rem); font-size: .9rem; }
+  @media (max-width: 800px) { .cuerpo { grid-template-columns: 1fr; gap: 2.2rem; } }
+</style>

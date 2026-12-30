@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import Faq from '../components/Faq.astro';
+import DemoRsvp from '../components/DemoRsvp.astro';
+import { SITE, faqs, mxn, planes, wa } from '../data/site';
+
+const beneficios = [
+  ['Ahorro real', 'Sin gasto en imprenta ni envíos. Se diseña una vez y se comparte las veces que quieras.'],
+  ['Entrega en 48 horas', 'Es el promedio desde que tenemos tu información completa.'],
+  ['Panel en tiempo real', 'Confirmados y pendientes en un solo lugar, sin contar respuestas en WhatsApp.'],
+  ['Mesas y recordatorios', 'Asigna mesas arrastrando y manda recordatorios por WhatsApp o Telegram.'],
+  ['Una experiencia completa', 'Animaciones, música y mapas interactivos desde el navegador.'],
+];
+const pasos = [
+  ['Briefing', 'Nos compartes fecha, lugar, nombres, paleta, fotos, música y tu lista de invitados.'],
+  ['Diseño y configuración', 'Diseñamos la invitación y preparamos el RSVP con tu lista, tus mesas y tus mensajes.'],
+  ['Revisión', 'Revisas un link de prueba. Incluye dos rondas de ajustes sin costo.'],
+  ['Lanzamiento', 'Compartes el link y sigues las confirmaciones. Te damos soporte la semana del evento.'],
+];
+const schema = [{
+  '@type': 'Service', name: 'Invitaciones digitales para boda', serviceType: 'Invitación digital con RSVP',
+  url: `${SITE}/invitaciones-digitales/`, provider: { '@id': `${SITE}/#negocio` },
+  offers: [planes.invitacion, planes.rsvp].map((p) => ({ '@type': 'Offer', name: p.nombre, price: String(p.precio), priceCurrency: 'MXN' })),
+}];
+const mensaje = `¡Hola! Quiero el plan ${planes.rsvp.nombre} (${mxn(planes.rsvp.precio)} MXN).`;
+---
+<Base titulo="Invitaciones digitales para boda con RSVP | Pre Save The Date" descripcion="Invitación digital para boda con confirmación de asistencia, mesas y recordatorios por WhatsApp. Desde $850 MXN, entrega promedio en 48 horas. Míralo funcionar." og="invitaciones" miga="Invitaciones digitales" schema={schema}>
+  <section class="portada">
+    <h1>Invitaciones digitales para boda con confirmación de asistencia</h1>
+    <div>
+      <p class="entrada">Tus invitados abren un link, confirman desde su celular y tú ves la respuesta en tu panel. Cuestan desde {mxn(planes.invitacion.precio)} MXN y se entregan en 48 horas en promedio.</p>
+      <div class="acciones"><a class="boton" href="#planes">Ver planes y precios</a><a class="enlace" href="#demo">Probar la demo</a></div>
+    </div>
+  </section>
+
+  <section id="demo" class="seccion demo-sec" aria-labelledby="t-demo">
+    <h2 id="t-demo">Lo que ve tu invitado y lo que ves tú</h2>
+    <DemoRsvp />
+  </section>
+
+  <section class="seccion" aria-labelledby="t-ben">
+    <h2 id="t-ben">Más que una invitación bonita</h2>
+    <dl class="lista">{beneficios.map(([t, d]) => (<div><dt>{t}</dt><dd>{d}</dd></div>))}</dl>
+  </section>
+
+  <section id="planes" class="planes seccion" aria-labelledby="t-planes">
+    <h2 id="t-planes">Arma tu plan</h2>
+    <form id="cotizador">
+      <fieldset>
+        <legend>Elige tu invitación</legend>
+        {(['invitacion', 'rsvp'] as const).map((k) => (
+          <label class="op">
+            <input type="radio" name="plan" value={k} data-precio={planes[k].precio} data-nombre={planes[k].nombre} checked={k === 'rsvp'} />
+            <span><b>{planes[k].nombre}</b>{planes[k].texto}</span>
+            <span class="pr"><s>{mxn(planes[k].antes)}</s> {mxn(planes[k].precio)} MXN</span>
+          </label>
+        ))}
+        <label class="op">
+          <input type="checkbox" name="mini" data-precio={planes.miniBrand.precio} />
+          <span><b>Agregar {planes.miniBrand.nombre}</b>{planes.miniBrand.texto}</span>
+          <span class="pr">+ {mxn(planes.miniBrand.precio)} MXN</span>
+        </label>
+      </fieldset>
+      <div class="total">
+        <p>Tu inversión</p>
+        <output>{mxn(planes.rsvp.precio)}</output><span> MXN</span>
+        <p class="resumen">{planes.rsvp.nombre}</p>
+        <a class="boton claro" href={wa(mensaje)} data-lugar="plan" data-plan="rsvp">Solicitar este plan</a>
+        <p class="wp">¿Organizas varios eventos? <a href="/wedding-planners/">Conoce el Plan Planner</a></p>
+      </div>
+    </form>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-pasos">
+    <h2 id="t-pasos">De la idea al link en cuatro pasos</h2>
+    <ol class="pasos">{pasos.map(([t, d]) => (<li><h3>{t}</h3><p>{d}</p></li>))}</ol>
+  </section>
+
+  <section class="seccion compara" aria-labelledby="t-comp">
+    <h2 id="t-comp">¿Plantilla o invitación a la medida?</h2>
+    <div class="medida">
+      <p>Una plantilla que editas tú, como las de Canva, funciona si solo necesitas una imagen con los datos y tienes tiempo para diseñarla.</p>
+      <p>Con nosotros recibes un diseño hecho para tu evento. En el plan con RSVP también tienes la lista de invitados, las mesas y los recordatorios en el mismo sistema.</p>
+      <p>Si además quieres papelería y fotografía con la misma identidad, revisa los <a href="/paquetes/">paquetes de diseño para boda</a>.</p>
+    </div>
+  </section>
+
+  <section class="seccion preg" aria-labelledby="t-preg">
+    <h2 id="t-preg">Preguntas sobre la invitación</h2>
+    <Faq items={faqs.filter((f) => f.tema === 'Invitaciones digitales').slice(2)} />
+  </section>
+  <Cierre titulo="Tu invitación puede estar lista esta semana" mensaje="¡Hola! Quiero una invitación digital para mi evento." texto="Escríbenos con la fecha y el lugar de tu evento. Te decimos qué información falta para empezar." />
+</Base>
+
+<script>
+  const f = document.querySelector<HTMLFormElement>('#cotizador')!;
+  f.addEventListener('change', () => {
+    const plan = f.querySelector<HTMLInputElement>('[name=plan]:checked')!;
+    const mini = f.querySelector<HTMLInputElement>('[name=mini]')!;
+    const total = '$' + (Number(plan.dataset.precio) + (mini.checked ? Number(mini.dataset.precio) : 0)).toLocaleString('en-US');
+    const nombre = plan.dataset.nombre + (mini.checked ? ' + Mini Brand' : '');
+    f.querySelector('output')!.textContent = total;
+    f.querySelector('.resumen')!.textContent = nombre;
+    const a = f.querySelector<HTMLAnchorElement>('.total .boton')!;
+    a.dataset.plan = plan.value;
+    a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(`¡Hola! Quiero el plan ${nombre} (${total} MXN).`);
+  });
+</script>
+
+<style>
+  .demo-sec { background: var(--hueso); } .demo-sec h2 { margin-bottom: 3rem; max-width: 16ch; }
+  .lista { margin: 3rem 0 0; }
+  .lista div { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1rem 3rem; padding: 1.5rem 0; border-top: 1px solid var(--linea); align-items: baseline; }
+  .lista dt { font: 400 clamp(1.7rem, 3vw, 2.6rem)/1.1 var(--titulo); } .lista dd { margin: 0; max-width: 50ch; }
+  .planes { background: var(--bosque); color: var(--papel); }
+  form { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 3rem; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } legend { padding: 0 0 1rem; }
+  .op { display: grid; grid-template-columns: auto 1fr auto; gap: 1.2rem; align-items: start; padding: 1.5rem 0; border-top: 1px solid #f5f4f055; cursor: pointer; }
+  .op input { width: 22px; height: 22px; margin: .2rem 0 0; accent-color: var(--oro-claro); }
+  .op b { display: block; font: 400 2.1rem/1.15 var(--titulo); margin-bottom: .3rem; }
+  .pr { white-space: nowrap; } .pr s { opacity: .75; margin-right: .4rem; }
+  .total { align-self: end; } .total p { margin: 0; }
+  output { font: 400 clamp(4rem, 9vw, 7.5rem)/1 var(--titulo); }
+  .resumen { margin: .8rem 0 1.5rem !important; } .wp { margin-top: 1.5rem !important; }
+  .pasos { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; counter-reset: p; }
+  .pasos li { border-top: 1px solid var(--linea); padding-top: 1rem; counter-increment: p; }
+  .pasos li::before { content: counter(p); font: 400 3.4rem/1 var(--titulo); display: block; margin-bottom: 2.5rem; }
+  .pasos p { margin-top: .7rem; }
+  .compara, .preg { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem 4rem; padding-top: 0; }
+  @media (max-width: 800px) {
+    form, .compara, .preg, .lista div { grid-template-columns: 1fr; }
+    .lista div { gap: .5rem; }
+    .op { grid-template-columns: auto 1fr; } .pr { grid-column: 2; }
+    .pasos { grid-template-columns: 1fr; } .pasos li { display: grid; grid-template-columns: 3.5rem 1fr; } .pasos li p { grid-column: 2; } .pasos li::before { margin: 0; font-size: 2.6rem; }
+  }
+</style>

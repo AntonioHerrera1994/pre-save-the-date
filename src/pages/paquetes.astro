@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import Faq from '../components/Faq.astro';
+import foto from '../assets/img/papeleria-boda.webp';
+import { SITE, faqs, mxn, paquetes, wa } from '../data/site';
+const schema = [{
+  '@type': 'Service', name: 'Paquetes de diseño para boda', serviceType: 'Branding de boda',
+  url: `${SITE}/paquetes/`, provider: { '@id': `${SITE}/#negocio` },
+  offers: paquetes.map((p) => ({ '@type': 'Offer', name: p.nombre, price: String(p.precio), priceCurrency: 'MXN', description: 'Precio más IVA' })),
+}];
+---
+<Base titulo="Paquetes de diseño para boda: precios | Pre Save The Date" descripcion="Prelude $12,500, Signature $23,500 y Our Universe $32,500 MXN + IVA: save the date, invitación, web de boda, papelería y audiovisual. Compara." og="paquetes" miga="Paquetes" schema={schema}>
+  <section class="portada">
+    <h1>Paquetes de diseño para boda</h1>
+    <p class="entrada">Tres formas de construir la identidad de su boda, de {mxn(paquetes[0].precio)} a {mxn(paquetes[2].precio)} MXN más IVA. Los tres incluyen fotografía Save The Date.</p>
+  </section>
+
+  <section class="paqs" aria-label="Paquetes">
+    {paquetes.map((p) => (
+      <article id={p.id} class:list={[{ destacado: p.destacado }]}>
+        <p class="lema">{p.lema}{p.destacado && <b>Más solicitado</b>}</p>
+        <h2>{p.nombre}</h2>
+        <p>{p.texto}</p>
+        <ul>{p.incluye.map((i) => <li>{i}</li>)}</ul>
+        <p class="precio">{mxn(p.precio)} <small>MXN + IVA</small></p>
+        <a class="boton" href={wa(`¡Hola! Me interesa el paquete ${p.nombre}.`)} data-lugar="plan" data-plan={p.id}>{p.boton}</a>
+      </article>
+    ))}
+  </section>
+
+  <section class="seccion extra" aria-labelledby="t-extra">
+    <div>
+      <h2 id="t-extra">Con cualquier paquete</h2>
+      <h3>Extras a precio preferencial</h3>
+      <p>Agrega sesiones de fotos, piezas de diseño, contenido audiovisual, papelería o experiencias personalizadas.</p>
+      <h3>10% en tu próximo evento</h3>
+      <p>Boda civil, aniversario, baby shower u otra celebración.</p>
+    </div>
+    <div class="rev"><Image src={foto} alt="Papelería de boda con menús, tarjetas y fotografías" widths={[480, 1000]} sizes="(max-width: 800px) 90vw, 45vw" /></div>
+  </section>
+
+  <section id="contenido-evento" class="seccion contenido" aria-labelledby="t-cont">
+    <h2 id="t-cont">Contenido el día del evento</h2>
+    <div class="medida">
+      <p class="entrada">Un servicio extra para publicar su boda mientras todavía se siente.</p>
+      <ul>
+        <li>Edición con material de los asistentes o de los novios</li>
+        <li>Clips verticales para Instagram y TikTok</li>
+        <li>Detrás de cámaras</li>
+        <li>Entrega en 24 a 48 horas</li>
+        <li>Videógrafo no tradicional por 2 horas, con costo extra</li>
+      </ul>
+      <a class="boton" href={wa('¡Hola! Quiero cotizar contenido para el día de mi evento.')} data-lugar="plan">Cotizar contenido</a>
+    </div>
+  </section>
+
+  <section class="seccion preg" aria-labelledby="t-preg">
+    <div><h2 id="t-preg">Sobre los paquetes</h2><p>¿Solo necesitas la invitación? Mira las <a href="/invitaciones-digitales/">invitaciones digitales</a> desde $850 MXN.</p></div>
+    <Faq items={faqs.filter((f) => f.tema !== 'Invitaciones digitales')} />
+  </section>
+  <Cierre titulo="¿No saben cuál elegir?" texto="Cuéntennos cómo imaginan su boda y qué ya tienen resuelto. Les recomendamos el paquete que hace falta." />
+</Base>
+<style>
+  .paqs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 var(--margen); border-block: 1px solid var(--linea); }
+  article { display: flex; flex-direction: column; padding: 1.8rem; }
+  article + article { border-left: 1px solid var(--linea); }
+  article.destacado { background: var(--salvia-clara); }
+  .lema { display: flex; justify-content: space-between; gap: 1rem; } .lema b { font-weight: 400; background: var(--bosque); color: var(--papel); border-radius: 99px; padding: .1rem .8rem; font-size: .92rem; white-space: nowrap; align-self: start; }
+  article h2 { font-size: clamp(2.2rem, 3.6vw, 3.4rem); min-height: 2.12em; margin-bottom: .6rem; }
+  article ul { list-style: none; padding: 0; margin: 1.2rem 0 2.5rem; }
+  article li { padding: .65rem 0; border-top: 1px solid var(--linea); }
+  .precio { margin: auto 0 1.2rem; font: 400 clamp(2.6rem, 4.2vw, 4rem)/1 var(--titulo); } .precio small { font: 400 1rem var(--texto); }
+  .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  .extra h3 { margin: 2.5rem 0 .6rem; } .extra p { max-width: 44ch; }
+  .contenido { background: var(--hueso); } .contenido ul { padding-left: 1.1rem; margin: 0 0 2rem; } .contenido li { padding: .3rem 0; }
+  .contenido, .preg { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem 4rem; }
+  .preg div > p { margin-top: 1.2rem; max-width: 36ch; }
+  @media (max-width: 900px) {
+    .paqs, .extra, .contenido, .preg { grid-template-columns: 1fr; }
+    article + article { border-left: 0; border-top: 1px solid var(--linea); } article h2 { min-height: 0; }
+  }
+</style>
